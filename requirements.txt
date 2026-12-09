@@ -1,0 +1,9 @@
+matplotlib
+numpy>=1.23
+pandas
+Pillow>=9.1
+requests
+scikit-learn
+streamlit
+timm
+torch>=2.0
