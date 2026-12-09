@@ -1,0 +1,99 @@
+{
+  "backbone": "vit_base_patch16_224.augreg2_in21k_ft_in1k",
+  "pesos_preentrenados": true,
+  "comprobaciones": {
+    "capas_mlp_fc1_fc2": true,
+    "grupos_cubren_todo_una_vez": true,
+    "lora_coincide_con_formula": true,
+    "identidad_t0": true,
+    "fusion_equivalente": true,
+    "lote_eurosat_pasa_por_el_vit": true,
+    "servicio_responde_dto": true
+  },
+  "segundos_carga": 18.7,
+  "entrada": {
+    "lado": 224,
+    "media": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "desv": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "grupos_fase2": [
+    {
+      "grupo": "embeddings_y_bloques_0_3",
+      "lr": 4e-05,
+      "parametros": 29094144
+    },
+    {
+      "grupo": "bloques_4_7",
+      "lr": 0.00016,
+      "parametros": 28351488
+    },
+    {
+      "grupo": "bloques_8_11_y_norm_final",
+      "lr": 0.0004,
+      "parametros": 28353024
+    },
+    {
+      "grupo": "cabeza",
+      "lr": 0.0008,
+      "parametros": 7690
+    }
+  ],
+  "tabla_parametros": [
+    {
+      "variante": "Full FT · fase 1 (solo cabeza)",
+      "parametros_totales": 85806346,
+      "parametros_entrenables": 7690,
+      "pct_entrenables": 0.009
+    },
+    {
+      "variante": "Full FT · fase 2 (todo el ViT)",
+      "parametros_totales": 85806346,
+      "parametros_entrenables": 85806346,
+      "pct_entrenables": 100.0
+    },
+    {
+      "variante": "LoRA r = 4 (alpha = 8)",
+      "parametros_totales": 86174986,
+      "parametros_entrenables": 376330,
+      "pct_entrenables": 0.4367
+    },
+    {
+      "variante": "LoRA r = 8 (alpha = 16)",
+      "parametros_totales": 86543626,
+      "parametros_entrenables": 744970,
+      "pct_entrenables": 0.8608
+    },
+    {
+      "variante": "LoRA r = 16 (alpha = 32)",
+      "parametros_totales": 87280906,
+      "parametros_entrenables": 1482250,
+      "pct_entrenables": 1.6983
+    }
+  ],
+  "dif_max_t0": 0.0,
+  "dif_max_fusion": 1.430511474609375e-06,
+  "imagenes_por_split": {
+    "train": 720,
+    "val": 240,
+    "test": 240
+  },
+  "segundos_lote_8_cpu": 0.69,
+  "dto_sin_entrenar": {
+    "unidad": "UD7",
+    "modelo": "ViT-B/16 + LoRA (r=8)",
+    "backbone": "vit_base_patch16_224.augreg2_in21k_ft_in1k",
+    "estado": "sin_checkpoint",
+    "clase_pred": null,
+    "prob": null,
+    "probabilidades": null,
+    "detalle": "Falta el modelo entrenado: ud7_vit_lora_r8.pt"
+  }
+}
