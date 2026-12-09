@@ -1,0 +1,19 @@
+flowchart TB
+  subgraph C3["Capa 3 - Presentacion (/frontend, /docs)"]
+    UI["app_streamlit.py: visor, reconstruccion, riesgo, auditoria"]
+  end
+  subgraph C2["Capa 2 - Logica DL (/backend, /experiments)"]
+    ORQ["RNAPBackendService (pipeline.py) + fusion tardia"]
+    S6["ud6_cnn"] --- ORQ
+    S7["ud7_transfer_lora"] --- ORQ
+    S8["ud8_latent_vae"] --- ORQ
+    S9["ud9_sequences"] --- ORQ
+  end
+  subgraph C1["Capa 1 - Datos (/data, /models)"]
+    D["get_data.py, manifest.csv, splits"]
+    M["checkpoints .pt + .json"]
+  end
+  UI -->|DTO/JSON| ORQ
+  S6 & S7 & S8 --> D
+  S9 --> D
+  ORQ --> M
