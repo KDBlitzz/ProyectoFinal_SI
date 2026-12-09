@@ -3,8 +3,10 @@
 ## Datos de vision (Hito 1)
 
 Prepara un subconjunto balanceado de EuroSAT RGB, dividido por clase en
-60 % entrenamiento, 20 % validacion y 20 % prueba. La semilla por defecto es
-42. En equipos con CUDA selecciona 300 imagenes por clase; en CPU, 120.
+60 % entrenamiento, 20 % validacion y 20 % prueba. La semilla es 42 y el tamano
+es fijo: **300 imagenes por clase en cualquier maquina** (180 train, 60 val y
+60 test por clase; 3 000 imagenes en total). El numero esta en el codigo
+(`SAMPLES_PER_CLASS` en `data\get_data.py`) y no depende de si hay GPU.
 
 Desde la raiz del repositorio:
 
@@ -12,12 +14,20 @@ Desde la raiz del repositorio:
 python data\get_data.py
 ```
 
-Para fijar el tamano independientemente del hardware o usar un archivo ya
-descargado:
+Para usar un archivo ya descargado:
 
 ```powershell
-python data\get_data.py --samples-per-class 120 --seed 42
-python data\get_data.py --archive C:\ruta\EuroSAT_RGB.zip --samples-per-class 120
+python data\get_data.py --archive C:\ruta\EuroSAT_RGB.zip
+```
+
+`data\manifest.csv` es el contrato del equipo: todos entrenan y evaluan con las
+imagenes que lista. Por eso, si el manifiesto ya tiene una particion y se pide
+otra distinta (otro tamano u otra semilla), `get_data.py` se detiene sin cambiar
+nada. Volver a correrlo con los mismos valores es seguro: deja todo igual.
+Reemplazar la particion requiere acuerdo del equipo y la opcion explicita:
+
+```powershell
+python data\get_data.py --rehacer-particion
 ```
 
 El archivo de origen se descarga de Zenodo (EuroSAT RGB, licencia MIT) y se
