@@ -83,3 +83,46 @@ conservarse al agregar las filas de las series climaticas.
 `requirements.txt` incluye las dependencias base de la aplicacion y de las
 partes de vision, secuencias y tablero. Si una parte agrega otra libreria,
 actualiza ese archivo junto con su codigo.
+
+## Series climaticas y riesgo de incendio (Parte 4)
+
+Desde la raiz del repositorio, prepara primero las series diarias y sus filas
+en el manifiesto compartido:
+
+```bash
+# Solo la primera vez, si aun no tienes el entorno del proyecto:
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+python -m data.datos_clima
+```
+
+El pipeline descarga Algerian Forest Fires (UCI 547) y el clima diario de
+Open-Meteo para Bejaia y Sidi-Bel Abbes. Usa temperatura maxima, humedad media,
+viento maximo y lluvia; obtiene las etiquetas de incendios del CSV UCI. Por
+defecto descarga clima desde mayo de 2012 para disponer de los 30 dias previos
+a la primera etiqueta, entrena con fechas anteriores a agosto, valida agosto y
+reserva septiembre para prueba. Las entradas son los 30 dias anteriores a la
+fecha etiquetada, y el escalador se ajusta solo con train.
+
+Para ejecutar la comparacion RNN/Bi-LSTM/GRU, auditoria geografica y
+exportacion de resultados:
+
+```bash
+python -m backend.services.secuencias
+```
+
+Los pesos y metadatos quedan en `models/`; historiales, metricas, auditoria,
+`serie_prueba.csv` y analisis de errores quedan en `experiments/sequences/`.
+El modulo `backend.services.secuencias` expone `cargar_modelo_secuencial` y
+`predecir_riesgo` para integrar despues con el tablero. Cada fila climatica en
+`data/manifest.csv` usa `modalidad=serie_temporal`, `split`, etiqueta y
+region; `ruta` contiene la fecha objetivo. El actualizador conserva las filas
+de EuroSAT y reemplaza unicamente las filas temporales anteriores.
+
+La particion temporal supone que el equipo acepta junio-julio/ agosto/
+septiembre como train/validacion/prueba y la ventana estricta anterior al dia
+objetivo. Antes de reportar las metricas, comprueba los conteos de etiquetas:
+septiembre puede tener muy pocos incendios y el AUC no se define si una
+particion contiene una sola clase.
