@@ -10,7 +10,7 @@
     "lote_eurosat_pasa_por_el_vit": true,
     "servicio_responde_dto": true
   },
-  "segundos_carga": 18.7,
+  "segundos_carga": 1.2,
   "entrada": {
     "lado": 224,
     "media": [
@@ -81,11 +81,11 @@
   "dif_max_t0": 0.0,
   "dif_max_fusion": 1.430511474609375e-06,
   "imagenes_por_split": {
-    "train": 720,
-    "val": 240,
-    "test": 240
+    "train": 1800,
+    "val": 600,
+    "test": 600
   },
-  "segundos_lote_8_cpu": 0.69,
+  "segundos_lote_8_cpu": 0.67,
   "dto_sin_entrenar": {
     "unidad": "UD7",
     "modelo": "ViT-B/16 + LoRA (r=8)",
