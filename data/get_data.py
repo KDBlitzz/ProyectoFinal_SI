@@ -17,6 +17,10 @@ from typing import Iterable
 
 
 SEED = 42
+# Tamano fijo del subconjunto: el mismo en cualquier maquina (CPU o GPU), para que
+# todo el equipo entrene y evalue con exactamente las mismas imagenes.
+# 300 por clase -> 180 train / 60 val / 60 test por clase (3 000 imagenes en total).
+SAMPLES_PER_CLASS = 300
 EUROSAT_CLASSES = (
     "AnnualCrop",
     "Forest",
@@ -43,14 +47,6 @@ MANIFEST_FIELDS = (
     "ground_truth",
 )
 SPLITS = ("train", "val", "test")
-
-
-def _default_samples_per_class() -> int:
-    try:
-        import torch
-    except ImportError:
-        return 120
-    return 300 if torch.cuda.is_available() else 120
 
 
 def _download_archive(cache_path: Path) -> Path:
@@ -157,12 +153,23 @@ def _remove_obsolete_images(
             old_path.unlink()
 
 
+class PartitionMismatchError(RuntimeError):
+    """The requested subset differs from the partition already in the manifest."""
+
+
 def prepare_eurosat(
     root: Path,
     archive_path: Path,
-    samples_per_class: int = 120,
+    samples_per_class: int = SAMPLES_PER_CLASS,
     seed: int = SEED,
+    force: bool = False,
 ) -> dict[str, int]:
+    """Extract the balanced subset and write its rows to the manifest.
+
+    The manifest is the team's contract: once it lists a partition, running this
+    again with another size or seed would silently give every teammate different
+    data. So a different selection is refused unless ``force`` is True.
+    """
     if samples_per_class < 5:
         raise ValueError("samples_per_class must be at least 5.")
 
@@ -179,6 +186,8 @@ def prepare_eurosat(
 
     with zipfile.ZipFile(archive_path) as archive:
         members_by_class = _image_members(archive)
+        # Step 1: decide the whole selection first, without touching the disk.
+        selection: list[tuple[str, str, zipfile.ZipInfo, Path, str]] = []
         for class_name in EUROSAT_CLASSES:
             groups = _split_class_samples(members_by_class[class_name], samples_per_class, rng)
             for split in SPLITS:
@@ -188,21 +197,37 @@ def prepare_eurosat(
                     if relative_path in new_paths:
                         raise ValueError(f"Duplicate image path in EuroSAT archive: {relative_path}")
                     new_paths.add(relative_path)
-                    output_path.parent.mkdir(parents=True, exist_ok=True)
-                    with archive.open(info) as source, output_path.open("wb") as destination:
-                        shutil.copyfileobj(source, destination)
-                    new_rows.append(
-                        {
-                            "ruta": relative_path,
-                            "modalidad": "imagen",
-                            "split": split,
-                            "tamano_kb": f"{info.file_size / 1024:.2f}",
-                            "fuente_open_data": SOURCE,
-                            "licencia": LICENSE,
-                            "ground_truth": class_name,
-                        }
-                    )
-                    split_counts[split] += 1
+                    selection.append((class_name, split, info, output_path, relative_path))
+
+        # Step 2: refuse to replace a partition the team is already using.
+        old_image_paths = {
+            row["ruta"] for row in old_rows if row.get("modalidad") == "imagen"
+        }
+        if old_image_paths and old_image_paths != new_paths and not force:
+            raise PartitionMismatchError(
+                f"data/manifest.csv already lists {len(old_image_paths)} images and this run "
+                f"would select a different set ({len(new_paths)} images, "
+                f"{samples_per_class} per class, seed={seed}). Nothing was changed. "
+                "Use --rehacer-particion only if the whole team agreed to replace the partition."
+            )
+
+        # Step 3: extract the images and build the manifest rows.
+        for class_name, split, info, output_path, relative_path in selection:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(info) as source, output_path.open("wb") as destination:
+                shutil.copyfileobj(source, destination)
+            new_rows.append(
+                {
+                    "ruta": relative_path,
+                    "modalidad": "imagen",
+                    "split": split,
+                    "tamano_kb": f"{info.file_size / 1024:.2f}",
+                    "fuente_open_data": SOURCE,
+                    "licencia": LICENSE,
+                    "ground_truth": class_name,
+                }
+            )
+            split_counts[split] += 1
 
     _remove_obsolete_images(root, old_rows, new_paths)
     rows = old_non_image_rows + new_rows
@@ -229,8 +254,13 @@ def main() -> None:
     parser.add_argument(
         "--samples-per-class",
         type=int,
-        default=None,
-        help="Balanced sample size per class (default: 300 with CUDA, otherwise 120).",
+        default=SAMPLES_PER_CLASS,
+        help=f"Balanced sample size per class (default: {SAMPLES_PER_CLASS} on every machine).",
+    )
+    parser.add_argument(
+        "--rehacer-particion",
+        action="store_true",
+        help="Replace the partition already listed in the manifest. Only with team agreement.",
     )
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument(
@@ -240,13 +270,14 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    sample_count = (
-        _default_samples_per_class()
-        if args.samples_per_class is None
-        else args.samples_per_class
-    )
+    sample_count = args.samples_per_class
     archive_path = args.archive or _download_archive(_default_cache_path())
-    counts = prepare_eurosat(args.root, archive_path, sample_count, args.seed)
+    try:
+        counts = prepare_eurosat(
+            args.root, archive_path, sample_count, args.seed, force=args.rehacer_particion
+        )
+    except PartitionMismatchError as error:
+        raise SystemExit(f"ERROR: {error}")
     print(
         f"EuroSAT prepared: {sum(counts.values())} images "
         f"({sample_count} per class), seed={args.seed}; "
