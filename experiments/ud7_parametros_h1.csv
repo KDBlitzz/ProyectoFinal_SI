@@ -1,0 +1,6 @@
+variante,parametros_totales,parametros_entrenables,pct_entrenables
+Full FT · fase 1 (solo cabeza),85806346,7690,0.009
+Full FT · fase 2 (todo el ViT),85806346,85806346,100.0
+LoRA r = 4 (alpha = 8),86174986,376330,0.4367
+LoRA r = 8 (alpha = 16),86543626,744970,0.8608
+LoRA r = 16 (alpha = 32),87280906,1482250,1.6983

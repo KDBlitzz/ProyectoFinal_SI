@@ -83,3 +83,84 @@ conservarse al agregar las filas de las series climaticas.
 `requirements.txt` incluye las dependencias base de la aplicacion y de las
 partes de vision, secuencias y tablero. Si una parte agrega otra libreria,
 actualiza ese archivo junto con su codigo.
+
+## Series climaticas y riesgo de incendio (Parte 4)
+
+Desde la raiz del repositorio, prepara primero las series diarias y sus filas
+en el manifiesto compartido:
+
+```bash
+# Solo la primera vez, si aun no tienes el entorno del proyecto:
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+python -m data.datos_clima
+```
+
+El pipeline descarga Algerian Forest Fires (UCI 547) y el clima diario de
+Open-Meteo para Bejaia y Sidi-Bel Abbes. Usa temperatura maxima, humedad media,
+viento maximo y lluvia; obtiene las etiquetas de incendios del CSV UCI. Por
+defecto descarga clima desde mayo de 2012 para disponer de los 30 dias previos
+a la primera etiqueta. El split es cronologico: junio-julio para train, agosto
+para validacion y septiembre para prueba (122/62/60 ventanas: aproximadamente
+50/25/25). Las entradas son los 30 dias anteriores a la fecha etiquetada, y el
+escalador se ajusta solo con train; asi se preserva el orden temporal y no se
+mezclan fechas futuras con entrenamiento.
+
+El comando genera seis CSV versionables en `data/sequences/`, uno por region y
+split. En el manifiesto, `ruta` apunta al CSV existente y `fecha_objetivo`
+identifica la muestra dentro de ese archivo. Tambien genera el conteo requerido
+para el Hito 1 en `experiments/sequences/balance_clases_clima.csv`. Los CSV de
+origen descargados se mantienen locales y no se versionan.
+
+Para ejecutar la comparacion RNN/Bi-LSTM/GRU, auditoria geografica y
+exportacion de resultados:
+
+```bash
+python -m backend.services.secuencias
+```
+
+Los pesos y metadatos quedan en `models/`; historiales, metricas, auditoria,
+`serie_prueba.csv` y analisis de errores quedan en `experiments/sequences/`.
+`backend.services.ud9_sequences.UD9Service` entrega las ventanas reales de
+prueba al backend. Hasta que existan pesos exportados, reporta modo `stub`;
+cuando se entrena y exporta un modelo, carga sus pesos y aplica el escalador
+guardado para inferencia. El actualizador del manifiesto conserva las filas de
+EuroSAT y reemplaza unicamente las filas temporales anteriores.
+
+La particion temporal es intencionalmente distinta de 70/15/15: respeta la
+cronologia y evita fuga temporal. Antes de reportar metricas, comprueba los
+conteos de etiquetas; el AUC no se define si una particion contiene una sola
+clase.
+
+## Orquestador, tablero y entrega (Parte 5)
+
+```powershell
+pip install -r requirements.txt
+streamlit run frontend\app_streamlit.py      # tablero de 4 pestanas
+python -m unittest discover -s backend\tests -t .
+python experiments\consolidar_ablacion.py    # consolida ablation_summary.csv y dibuja la figura
+python auditor.py --hito 1                   # revisa las 3 capas, el manifest y /data
+python auditor.py --hito 1 --zip entrega_h1.zip
+```
+
+**Capas.** El tablero (`frontend/app_streamlit.py`) solo importa `backend.pipeline`;
+`RNAPBackendService` es el unico que llama a los servicios `ud6_cnn`, `ud7_transfer_lora`,
+`ud8_latent_vae` y `ud9_sequences`. El auditor falla si `/backend` importa streamlit o gradio,
+o si `/frontend` contiene `torch.load(`, `.fit(` o `loss.backward()`.
+
+**Stubs.** Mientras una parte no entregue su modelo, su servicio corre en `modo = "stub"` y el
+tablero muestra un aviso. Cada parte reemplaza el cuerpo de su servicio manteniendo las firmas
+documentadas en el encabezado del archivo, y pone `self.modo = "real"`. Los valores de un
+stub no son resultados y no van a `ablation_summary.csv` ni al Manual.
+
+**Fusion tardia.** `score = 0.55 * vulnerabilidad + 0.45 * riesgo_climatico`; alerta si
+`score >= 0.75`; semaforo verde (< 0.50), amarillo (0.50-0.75) o rojo. La vulnerabilidad sale de
+la clase que predice el mejor modelo de vision (`VULNERABILIDAD_POR_CLASE` en `pipeline.py`).
+Los pesos, los umbrales y la tabla de vulnerabilidad son propuestas iniciales y se ajustan en
+validacion. Los escenarios emparejados barajan las ventanas climaticas con `SEED = 42` y las
+asignan en ciclo; por defecto usan validacion, y la prueba solo se usa una vez, al final.
+
+**Servicio de la Parte 4.** `ventanas_prueba()` debe devolver las ventanas reales de la
+particion de prueba; las del stub son sinteticas y solo sirven para la interfaz.

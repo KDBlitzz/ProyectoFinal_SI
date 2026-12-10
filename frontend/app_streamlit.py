@@ -119,7 +119,7 @@ with tab_reconstruccion:
     tabla = pd.DataFrame(recon["metricas"]).T.rename(columns={"psnr": "PSNR (dB)", "mse": "MSE"})
     st.dataframe(tabla.rename(index={"ruidosa": "Sin reconstruir (linea base)"}))
     st.caption("PSNR y MSE contra el parche limpio; la linea base es no hacer nada.")
-    latente = servicio.ud8.espacio_latente()
+    latente = servicio.espacio_latente()
     if latente is None:
         st.info("El espacio latente (t-SNE) se mostrara cuando la Parte 3 entregue los modelos.")
     else:

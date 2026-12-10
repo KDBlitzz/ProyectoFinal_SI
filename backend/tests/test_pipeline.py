@@ -98,3 +98,33 @@ class AblacionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AdaptadoresTests(unittest.TestCase):
+    def test_ud7_sin_checkpoints_es_stub_y_respeta_el_contrato(self):
+        from PIL import Image
+
+        from backend.adaptadores import UD7Adapter
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ud7 = UD7Adapter(raiz_modelos=tmp)
+        self.assertEqual(ud7.modo, "stub")
+        salida = ud7.predict(Image.new("RGB", (64, 64), (10, 120, 30)))
+        for llave in ("modelo", "clase", "confianza", "probabilidades"):
+            self.assertIn(llave, salida)
+        with self.assertRaises(ValueError):
+            ud7.predict(Image.new("RGB", (64, 64)), modelo="otro")
+
+    def test_ud8_carga_los_modelos_reales_de_flores(self):
+        from backend.adaptadores import cargar_ud8
+
+        ud8 = cargar_ud8()
+        self.assertEqual(ud8.modo, "real")
+        self.assertEqual(set(ud8.models), {"dae", "vae"})
+
+    def test_pipeline_usa_ud8_real_y_ud9_con_ventanas_reales(self):
+        servicio = RNAPBackendService()
+        self.assertEqual(servicio.estado()["modos"]["ud8_latent_vae"], "real")
+        ventanas = servicio.ventanas_climaticas()
+        self.assertEqual(ventanas["X"].shape[1:], (30, 4))
+        self.assertIsNotNone(servicio.espacio_latente())

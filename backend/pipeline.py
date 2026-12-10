@@ -16,10 +16,9 @@ import numpy as np
 from PIL import Image
 
 from backend.ablation import read_ablation
+from backend.adaptadores import UD7Adapter, cargar_ud8
 from backend.config import CLASS_NAMES, MANIFEST_PATH, PROJECT_ROOT, SEED
 from backend.services.ud6_cnn import UD6Service
-from backend.services.ud7_transfer_lora import UD7Service
-from backend.services.ud8_latent_vae import UD8Service
 from backend.services.ud9_sequences import UD9Service
 
 # --- Fusion tardia ---------------------------------------------------------------------
@@ -102,8 +101,8 @@ class RNAPBackendService:
     def __init__(self, project_root: Path | str = PROJECT_ROOT) -> None:
         self.project_root = Path(project_root)
         self.ud6 = UD6Service()
-        self.ud7 = UD7Service()
-        self.ud8 = UD8Service()
+        self.ud7 = UD7Adapter()
+        self.ud8 = cargar_ud8()
         self.ud9 = UD9Service()
         self._servicios = {s.nombre: s for s in (self.ud6, self.ud7, self.ud8, self.ud9)}
 
@@ -157,6 +156,10 @@ class RNAPBackendService:
     def reconstruir(self, image: Image.Image, nivel_ruido: float, nivel_nubes: float, seed: int = SEED) -> dict:
         """Pestana 2: parche corrupto, reconstruccion DAE/VAE y metricas contra el parche limpio."""
         return {"modo": self.ud8.modo, **self.ud8.reconstruir(image, nivel_ruido, nivel_nubes, seed)}
+
+    def espacio_latente(self) -> dict | None:
+        """t-SNE 2D de UD8 ({x, y, clase}) o None si aun no esta disponible."""
+        return self.ud8.espacio_latente()
 
     def pronosticar(self, indice_ventana: int) -> dict:
         ventanas = self.ud9.ventanas_prueba()

@@ -4,6 +4,6 @@ pandas
 Pillow>=9.1
 requests
 scikit-learn
-streamlit
+streamlit>=1.40
 timm
 torch>=2.0
