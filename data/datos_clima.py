@@ -43,6 +43,7 @@ MANIFEST_FIELDS = (
     "licencia",
     "ground_truth",
     "region",
+    "fecha_objetivo",
 )
 
 
@@ -288,6 +289,66 @@ def resumen_balance_clases(df: pd.DataFrame) -> pd.DataFrame:
     return tabla
 
 
+def guardar_ventanas_csv(
+    ventanas: dict[str, dict[str, np.ndarray]],
+    project_root: Path | str = PROJECT_ROOT,
+) -> dict[tuple[str, str], str]:
+    """Persist raw windows as small region/split CSV shards for the manifest."""
+    project_root = Path(project_root).resolve()
+    data_dir = project_root / "data" / "sequences"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    rutas: dict[tuple[str, str], str] = {}
+    longitud = ventanas["train"]["X"].shape[1]
+    if longitud <= 0:
+        raise ValueError("Las ventanas climáticas deben contener días de entrada.")
+    columnas = [
+        f"{feature}_lag_{lag:02d}"
+        for lag in range(longitud, 0, -1)
+        for feature in FEATURES_CLIMA
+    ]
+
+    for split in ("train", "val", "test"):
+        parte = ventanas[split]
+        for region in sorted(set(parte["regiones"].tolist())):
+            mascara = parte["regiones"] == region
+            X = parte["X"][mascara]
+            y = parte["y"][mascara]
+            if X.shape[1:] != (longitud, len(FEATURES_CLIMA)):
+                raise ValueError(f"Ventanas inválidas para {region}/{split}: {X.shape}")
+
+            frame = pd.DataFrame(X.reshape(len(X), -1), columns=columnas)
+            frame.insert(
+                0,
+                "fecha_objetivo",
+                pd.to_datetime(parte["fechas"][mascara]).strftime("%Y-%m-%d"),
+            )
+            frame.insert(1, "region", region)
+            frame.insert(2, "etiqueta", y)
+            frame.insert(3, "clase_str", np.where(y == 1, "fire", "not_fire"))
+
+            region_slug = region.casefold().replace(" ", "_")
+            ruta = data_dir / f"clima_{region_slug}_{split}.csv"
+            frame.to_csv(ruta, index=False, lineterminator="\n")
+            rutas[(split, region)] = ruta.relative_to(project_root).as_posix()
+    return rutas
+
+
+def guardar_resumen_balance(
+    df: pd.DataFrame,
+    project_root: Path | str = PROJECT_ROOT,
+) -> Path:
+    """Persist the class-count table required for the first project milestone."""
+    ruta = (
+        Path(project_root)
+        / "experiments"
+        / "sequences"
+        / "balance_clases_clima.csv"
+    )
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    resumen_balance_clases(df).to_csv(ruta, index=False, lineterminator="\n")
+    return ruta
+
+
 class EscaladorClima:
     """Z-score scaler fitted only on the training windows."""
 
@@ -397,16 +458,23 @@ def construir_ventanas(
 
 def generar_manifest_clima(
     df: pd.DataFrame,
+    rutas_por_particion_region: dict[tuple[str, str], str],
     ruta_manifest: Path | str = MANIFEST_PATH,
 ) -> pd.DataFrame:
-    """Merge labeled climate target dates into the repository's shared manifest."""
+    """Merge climate samples with routes to their persisted CSV shard."""
     manifest_path = Path(ruta_manifest)
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     etiquetados = df[df["particion"].isin(["train", "val", "test"])].copy()
     etiquetados = etiquetados.sort_values(["particion", "region", "fecha"])
+    claves = list(zip(etiquetados["particion"], etiquetados["region"]))
+    rutas = []
+    for clave in claves:
+        if clave not in rutas_por_particion_region:
+            raise ValueError(f"No existe CSV climático para partición/región {clave}.")
+        rutas.append(rutas_por_particion_region[clave])
     filas_clima = pd.DataFrame(
         {
-            "ruta": pd.to_datetime(etiquetados["fecha"]).dt.strftime("%Y-%m-%d"),
+            "ruta": rutas,
             "modalidad": "serie_temporal",
             "split": etiquetados["particion"],
             "tamano_kb": "",
@@ -414,6 +482,7 @@ def generar_manifest_clima(
             "licencia": "CC BY 4.0",
             "ground_truth": etiquetados["clase_str"],
             "region": etiquetados["region"],
+            "fecha_objetivo": pd.to_datetime(etiquetados["fecha"]).dt.strftime("%Y-%m-%d"),
         }
     )
 
@@ -469,7 +538,11 @@ def preparar_datos_clima(
     ventanas["train"]["X_scaled"] = escalador.fit_transform(ventanas["train"]["X"])
     for split in ("val", "test"):
         ventanas[split]["X_scaled"] = escalador.transform(ventanas[split]["X"])
-    manifest_clima = generar_manifest_clima(completo, ruta_manifest=ruta_manifest)
+    rutas = guardar_ventanas_csv(ventanas)
+    manifest_clima = generar_manifest_clima(
+        completo, rutas, ruta_manifest=ruta_manifest
+    )
+    guardar_resumen_balance(completo)
     return completo, ventanas, escalador, manifest_clima
 
 

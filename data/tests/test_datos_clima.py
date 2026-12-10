@@ -11,6 +11,7 @@ from data.datos_clima import (
     asignar_particion_cronologica,
     construir_dataset_unificado,
     construir_ventanas,
+    guardar_ventanas_csv,
     generar_manifest_clima,
     leer_algerian,
 )
@@ -142,18 +143,52 @@ class DatosClimaTests(unittest.TestCase):
                 "particion": ["train"],
             }
         )
+        rutas = {("train", "Bejaia"): "data/sequences/clima_bejaia_train.csv"}
 
-        rows = generar_manifest_clima(climate, manifest_path)
-        generar_manifest_clima(climate, manifest_path)
+        rows = generar_manifest_clima(climate, rutas, manifest_path)
+        generar_manifest_clima(climate, rutas, manifest_path)
         with manifest_path.open(encoding="utf-8", newline="") as source:
             merged = list(csv.DictReader(source))
 
         self.assertEqual(len(rows), 1)
         self.assertEqual(len(merged), 2)
         self.assertEqual(merged[0]["modalidad"], "imagen")
-        self.assertEqual(merged[1]["ruta"], "2012-06-01")
+        self.assertEqual(merged[1]["ruta"], rutas[("train", "Bejaia")])
+        self.assertEqual(merged[1]["fecha_objetivo"], "2012-06-01")
         self.assertEqual(merged[1]["region"], "Bejaia")
         self.assertEqual(merged[1]["ground_truth"], "fire")
+
+    def test_saves_one_existing_csv_shard_per_region_and_split(self):
+        windows = {}
+        for split in ("train", "val", "test"):
+            windows[split] = {
+                "X": np.ones((2, 30, 4), dtype=np.float32),
+                "y": np.array([0, 1], dtype=np.int64),
+                "fechas": np.array(
+                    [pd.Timestamp("2012-06-01"), pd.Timestamp("2012-06-02")]
+                ),
+                "regiones": np.array(["Bejaia", "Sidi_Bel_Abbes"]),
+            }
+
+        routes = guardar_ventanas_csv(windows, self.root)
+
+        self.assertEqual(len(routes), 6)
+        for route in routes.values():
+            self.assertTrue((self.root / route).is_file())
+        filenames_by_split = {
+            split: {
+                Path(path).name
+                for (particion, _), path in routes.items()
+                if particion == split
+            }
+            for split in ("train", "val", "test")
+        }
+        self.assertFalse(filenames_by_split["train"] & filenames_by_split["val"])
+        self.assertFalse(filenames_by_split["train"] & filenames_by_split["test"])
+        self.assertFalse(filenames_by_split["val"] & filenames_by_split["test"])
+        sample = pd.read_csv(self.root / routes[("train", "Bejaia")])
+        self.assertEqual(sample.loc[0, "temp_lag_30"], 1.0)
+        self.assertEqual(sample.loc[0, "lluvia_lag_01"], 1.0)
 
 
 if __name__ == "__main__":
