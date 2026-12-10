@@ -1,0 +1,11 @@
+{
+  "modelo": "dae",
+  "latent_dim": 64,
+  "conv_channels": [
+    16,
+    32,
+    64
+  ],
+  "patch_size": 64,
+  "epoca_seleccionada": 15
+}
