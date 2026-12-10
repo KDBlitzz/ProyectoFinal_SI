@@ -1,2 +1,5 @@
 __pycache__/
 *.py[cod]
+.venv/
+data/sequences/Algerian_forest_fires_dataset_UPDATE.csv
+data/sequences/open_meteo_*.csv
