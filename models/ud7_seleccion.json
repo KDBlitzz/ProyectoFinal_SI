@@ -1,0 +1,15 @@
+{
+  "mejor_modelo": "lora",
+  "criterio": "F1 macro en validación",
+  "detalle": {
+    "Modelo": "LoRA r = 8",
+    "Mejor_epoca": 6,
+    "Acc_val": 0.9833,
+    "F1_macro_val": 0.9833,
+    "Params_Entrenables": 744970,
+    "Pct_Params_Entrenables": 0.8608,
+    "Tiempo_por_epoca_s": 13.62,
+    "Tiempo_total_s": 95.3,
+    "GPU": "Tesla T4"
+  }
+}
