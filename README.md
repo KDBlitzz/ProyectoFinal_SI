@@ -102,11 +102,14 @@ El pipeline descarga Algerian Forest Fires (UCI 547) y el clima diario de
 Open-Meteo para Bejaia y Sidi-Bel Abbes. Usa temperatura maxima, humedad media,
 viento maximo y lluvia; obtiene las etiquetas de incendios del CSV UCI. Por
 defecto descarga clima desde mayo de 2012 para disponer de los 30 dias previos
-a la primera etiqueta. El split es cronologico: junio-julio para train, agosto
-para validacion y septiembre para prueba (122/62/60 ventanas: aproximadamente
-50/25/25). Las entradas son los 30 dias anteriores a la fecha etiquetada, y el
-escalador se ajusta solo con train; asi se preserva el orden temporal y no se
-mezclan fechas futuras con entrenamiento.
+a la primera etiqueta. Para el Hito 2, el split es cronologico y se aproxima a
+70/15/15 con cortes por fecha: train hasta el 25 de agosto, validacion del 26
+de agosto al 12 de septiembre y prueba del 13 al 30 de septiembre. Cada region
+tiene 86/18/18 ejemplos (172/36/36 entre ambas), aproximadamente 70.5/14.8/14.8;
+la diferencia respecto a 70/15/15 se debe a que las fechas son indivisibles.
+Las entradas son los 30 dias anteriores a la fecha etiquetada, y el escalador
+se ajusta solo con train; asi se preserva el orden temporal y no se mezclan
+fechas futuras con entrenamiento.
  
 El comando genera seis CSV versionables en `data/sequences/`, uno por region y
 split. En el manifiesto, `ruta` apunta al CSV existente y `fecha_objetivo`
@@ -121,6 +124,11 @@ exportacion de resultados:
 python -m backend.services.secuencias
 ```
  
+Las tres arquitecturas se comparan con metricas de validacion; el umbral y la
+arquitectura ganadora se seleccionan sin consultar prueba. La particion de
+prueba se evalua para el modelo seleccionado. La auditoria regional es un
+analisis separado y reporta explicitamente cada escenario de transferencia.
+
 Los pesos y metadatos quedan en `models/`; historiales, metricas, auditoria,
 `serie_prueba.csv` y analisis de errores quedan en `experiments/sequences/`.
 `backend.services.ud9_sequences.UD9Service` entrega las ventanas reales de
@@ -129,10 +137,9 @@ cuando se entrena y exporta un modelo, carga sus pesos y aplica el escalador
 guardado para inferencia. El actualizador del manifiesto conserva las filas de
 EuroSAT y reemplaza unicamente las filas temporales anteriores.
  
-La particion temporal es intencionalmente distinta de 70/15/15: respeta la
-cronologia y evita fuga temporal. Antes de reportar metricas, comprueba los
-conteos de etiquetas; el AUC no se define si una particion contiene una sola
-clase.
+La particion mantiene el orden temporal y aproxima la proporcion 70/15/15
+requerida para el Hito 2. Antes de reportar metricas, comprueba los conteos de
+etiquetas; el AUC no se define si una particion contiene una sola clase.
  
 ## Orquestador, tablero y entrega (Parte 5)
  

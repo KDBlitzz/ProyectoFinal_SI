@@ -1,0 +1,55 @@
+{
+  "nombre": "mejor_secuencial",
+  "arquitectura": {
+    "tipo": "gru",
+    "n_in": 4,
+    "hidden": 32,
+    "capas": 1,
+    "dropout": 0.2,
+    "bidireccional": false
+  },
+  "ventana_dias": 30,
+  "escalado": {
+    "features": [
+      "temp",
+      "humedad",
+      "viento",
+      "lluvia"
+    ],
+    "mean": [
+      30.835886001586914,
+      61.63430404663086,
+      13.576574325561523,
+      0.09730623662471771
+    ],
+    "std": [
+      4.889291763305664,
+      16.657569885253906,
+      3.298224449157715,
+      0.4609547555446625
+    ]
+  },
+  "umbral_optimo": 0.48,
+  "parametros_totales": 3681,
+  "parametros_entrenables": 3681,
+  "metricas_val": {
+    "f1": 0.7567567567567568,
+    "auc": 0.7873015873015873
+  },
+  "metricas_test": {
+    "umbral": 0.48,
+    "f1": 0.5185185185185185,
+    "auc": 0.6873065015479877,
+    "precision": 0.7,
+    "recall": 0.4117647058823529,
+    "accuracy": 0.6388888888888888,
+    "matriz_confusion": {
+      "tn": 16,
+      "fp": 3,
+      "fn": 10,
+      "tp": 7
+    },
+    "n_muestras": 36,
+    "n_positivos": 17
+  }
+}

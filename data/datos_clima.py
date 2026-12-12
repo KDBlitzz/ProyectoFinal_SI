@@ -248,8 +248,8 @@ def construir_dataset_unificado(
 
 def asignar_particion_cronologica(
     df: pd.DataFrame,
-    fecha_val_inicio: str = "2012-08-01",
-    fecha_test_inicio: str = "2012-09-01",
+    fecha_val_inicio: str = "2012-08-26",
+    fecha_test_inicio: str = "2012-09-13",
 ) -> pd.DataFrame:
     """Split labeled target dates chronologically; unlabeled context is not a split."""
     t_val = pd.Timestamp(fecha_val_inicio)
@@ -516,8 +516,8 @@ def generar_manifest_clima(
 
 
 def preparar_datos_clima(
-    fecha_val_inicio: str = "2012-08-01",
-    fecha_test_inicio: str = "2012-09-01",
+    fecha_val_inicio: str = "2012-08-26",
+    fecha_test_inicio: str = "2012-09-13",
     L: int = VENTANA_DIAS,
     incluir_dia_objetivo: bool = False,
     usar_cache: bool = True,

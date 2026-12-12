@@ -1,9 +1,13 @@
 region,particion,mes,fire,not_fire,total,pct_fire
-Bejaia,test,2012-09,7,23,30,23.3
+Bejaia,test,2012-09,6,12,18,33.3
 Bejaia,train,2012-06,13,17,30,43.3
 Bejaia,train,2012-07,15,16,31,48.4
-Bejaia,val,2012-08,24,7,31,77.4
-Sidi_Bel_Abbes,test,2012-09,16,14,30,53.3
+Bejaia,train,2012-08,20,5,25,80.0
+Bejaia,val,2012-08,4,2,6,66.7
+Bejaia,val,2012-09,1,11,12,8.3
+Sidi_Bel_Abbes,test,2012-09,11,7,18,61.1
 Sidi_Bel_Abbes,train,2012-06,12,18,30,40.0
 Sidi_Bel_Abbes,train,2012-07,24,7,31,77.4
-Sidi_Bel_Abbes,val,2012-08,27,4,31,87.1
+Sidi_Bel_Abbes,train,2012-08,22,3,25,88.0
+Sidi_Bel_Abbes,val,2012-08,5,1,6,83.3
+Sidi_Bel_Abbes,val,2012-09,5,7,12,41.7

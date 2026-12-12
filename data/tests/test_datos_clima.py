@@ -101,6 +101,41 @@ class DatosClimaTests(unittest.TestCase):
         self.assertEqual(windows["train"]["clima_dia_t"][0, 0], 30.0)
         self.assertEqual(windows["train"]["y"][0], 0)
 
+    def test_default_split_is_chronological_and_approximates_seventy_fifteen_fifteen(self):
+        dates = pd.date_range("2012-06-01", "2012-09-30", freq="D")
+        rows = pd.concat(
+            [
+                pd.DataFrame(
+                    {
+                        "fecha": dates,
+                        "region": region,
+                        "etiqueta": 0,
+                    }
+                )
+                for region in ("Bejaia", "Sidi_Bel_Abbes")
+            ],
+            ignore_index=True,
+        )
+
+        split = asignar_particion_cronologica(rows)
+
+        self.assertEqual(
+            split.groupby(["region", "particion"]).size().to_dict(),
+            {
+                (region, particion): count
+                for region in ("Bejaia", "Sidi_Bel_Abbes")
+                for particion, count in (("train", 86), ("val", 18), ("test", 18))
+            },
+        )
+        self.assertTrue(
+            split.loc[split["particion"] == "train", "fecha"].max()
+            < split.loc[split["particion"] == "val", "fecha"].min()
+        )
+        self.assertTrue(
+            split.loc[split["particion"] == "val", "fecha"].max()
+            < split.loc[split["particion"] == "test", "fecha"].min()
+        )
+
     def test_scaler_uses_training_windows_and_handles_constant_features(self):
         train = np.array([[[1.0, 4.0]], [[3.0, 4.0]]], dtype=np.float32)
         scaler = EscaladorClima(["temp", "lluvia"]).fit(train)
