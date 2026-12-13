@@ -1,0 +1,36 @@
+{
+  "modelo": "ud6_cnn",
+  "arquitectura": "CNNResidual",
+  "anchos": [
+    32,
+    64,
+    128,
+    256
+  ],
+  "dropout_p": 0.2,
+  "tamano_entrada": 128,
+  "media": [
+    0.3442,
+    0.3823,
+    0.4093
+  ],
+  "desv": [
+    0.2021,
+    0.1366,
+    0.1151
+  ],
+  "clases": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "mejor_epoca": 27,
+  "f1_macro_val": 0.8966
+}
