@@ -260,7 +260,8 @@ def _preparar_imagen(image_tensor: torch.Tensor, modelo: nn.Module) -> torch.Ten
         x = x.unsqueeze(0)
     lado = tamano_entrada(modelo)
     if x.shape[-1] != lado or x.shape[-2] != lado:
-        x = F.interpolate(x, size=(lado, lado), mode="bicubic", align_corners=False).clamp(0.0, 1.0)
+        # Bilineal, igual que el cargador compartido con el que se entrenó (data/datasets.py).
+        x = F.interpolate(x, size=(lado, lado), mode="bilinear", align_corners=False).clamp(0.0, 1.0)
     media, desv = normalizacion_backbone(modelo)
     media_t = torch.tensor(media, dtype=x.dtype).view(1, 3, 1, 1)
     desv_t = torch.tensor(desv, dtype=x.dtype).view(1, 3, 1, 1)

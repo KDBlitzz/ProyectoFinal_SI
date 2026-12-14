@@ -1,0 +1,25 @@
+{
+  "descripcion": "Checkpoints que no se versionan por tamaño. Se descargan con: python models/descargar_modelos.py",
+  "modelos": [
+    {
+      "archivo": "ud7_vit_full_ft.pt",
+      "unidad": "UD7",
+      "descripcion": "ViT-B/16 (timm, augreg2_in21k_ft_in1k) con Full Fine-Tuning, state_dict completo",
+      "en_repositorio": false,
+      "url": "https://drive.usercontent.google.com/download?id=1oIXOcVZLV5_zDEv6kAElPfHKcIipvYNF&export=download&confirm=t",
+      "pagina": "https://drive.google.com/file/d/1oIXOcVZLV5_zDEv6kAElPfHKcIipvYNF/view",
+      "bytes": 343272319,
+      "sha256": "e7987a306c78de66361efed9bc30ab4c43cac23037d800407b4e61c6fefcfa94"
+    },
+    {
+      "archivo": "ud7_vit_lora_r8.pt",
+      "unidad": "UD7",
+      "descripcion": "Adaptadores LoRA r = 8 y cabeza del ViT-B/16; el backbone se carga desde los pesos de timm",
+      "en_repositorio": true,
+      "url": "https://drive.usercontent.google.com/download?id=1LUrEcRuK0j_7xoQCp5AvoztsYFk5_ZHY&export=download&confirm=t",
+      "pagina": "https://drive.google.com/file/d/1LUrEcRuK0j_7xoQCp5AvoztsYFk5_ZHY/view",
+      "bytes": 2995789,
+      "sha256": "370b7336beeeada7b1d4afa87fa3a0f5cfc271b0e50d96de58855abb0ea391f1"
+    }
+  ]
+}
