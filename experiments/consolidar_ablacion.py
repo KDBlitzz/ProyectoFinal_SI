@@ -24,7 +24,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from backend.ablation import ABLATION_PATH, collect_part_rows, merge_rows, read_ablation, write_ablation
+from backend.ablation import ABLATION_PATH, collect_part_rows, collect_validation_rows, merge_rows, read_ablation, write_ablation
 from backend.config import EXPERIMENTS_ROOT, FIGURES_ROOT
 
 HISTORY_KEYS = {"config", "epoca", "loss_train", "loss_val", "metrica_val", "tiempo_s",
@@ -63,7 +63,7 @@ def draw_figure(rows: list[dict], output: Path) -> None:
         bars = ax.bar(range(len(subset)), values, color=[UNIT_COLORS.get(r["Unidad"], "#777") for r in subset])
         ax.bar_label(bars, fmt="%.3g", fontsize=8)
         ax.set_xticks(range(len(subset)), [r["Modelo"] for r in subset], rotation=30, ha="right", fontsize=8)
-        ax.set_title(f"{metric} en prueba")
+        ax.set_title(f"{metric[:-4]} (validación)" if metric.endswith("_val") else f"{metric} en prueba")
     percent_ax = flat[len(metrics)]
     models = {}
     for row in rows:
@@ -92,13 +92,24 @@ def main() -> int:
     parser.add_argument("--csv", type=Path, default=ABLATION_PATH)
     parser.add_argument("--salida", type=Path, default=FIGURES_ROOT / FIGURE_NAME)
     parser.add_argument("--raiz", type=Path, default=EXPERIMENTS_ROOT, help="carpeta con los CSV de cada parte")
+    parser.add_argument("--provisional-validacion", action="store_true",
+                        help="Hito 2: tabla inicial con metricas de VALIDACION (nombres con sufijo _val) mas las "
+                             "filas de prueba que ya existan")
     parser.add_argument("--parcial", action="store_true", help="escribe el CSV aunque falte alguna parte")
     args = parser.parse_args()
 
-    de_partes, estado = collect_part_rows(args.raiz)
+    if args.provisional_validacion:
+        validacion, estado_val = collect_validation_rows(args.raiz)
+        de_partes, estado = collect_part_rows(args.raiz)
+        de_partes = validacion + de_partes
+        print("TABLA PROVISIONAL: las metricas con sufijo _val son de validacion, no de prueba.")
+        estado = {u: ("validacion: " + estado_val.get(u, "FALTA")) + f" | prueba: {estado[u]}" for u in estado}
+        args.parcial = True  # la prueba completa llega en el Hito 3
+    else:
+        de_partes, estado = collect_part_rows(args.raiz)
     for unidad, detalle in estado.items():
         print(f"  {unidad}: {detalle}")
-    faltan = [u for u, d in estado.items() if d == "FALTA"]
+    faltan = [u for u, d in estado.items() if d == "FALTA" or d.startswith("validacion: FALTA")]
     if faltan and not args.parcial:
         print(f"Faltan las filas de {', '.join(faltan)}. Pidele a cada responsable que corra su evaluacion "
               "de prueba (una sola vez) y suba su CSV; o usa --parcial para un borrador.")

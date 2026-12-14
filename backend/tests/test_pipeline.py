@@ -177,3 +177,15 @@ class ConsolidacionTests(unittest.TestCase):
         self.assertEqual(len(filas), 1)
         self.assertEqual(filas[0]["Metrica_Test_Valor"], 0.5185)
         self.assertTrue(estado["UD9"].startswith("ud9_ablation.csv"))
+
+
+class ValidacionProvisionalTests(unittest.TestCase):
+    def test_las_filas_de_validacion_llevan_sufijo_y_cubren_las_cuatro_unidades(self):
+        from backend.ablation import collect_validation_rows
+        from backend.config import EXPERIMENTS_ROOT
+
+        filas, estado = collect_validation_rows(EXPERIMENTS_ROOT)
+        if "FALTA" in estado.values():
+            self.skipTest(f"faltan tablas de validacion: {estado}")
+        self.assertEqual({f["Unidad"] for f in filas}, {"UD6", "UD7", "UD8", "UD9"})
+        self.assertTrue(all(f["Metrica_Test_Nombre"].endswith("_val") for f in filas))

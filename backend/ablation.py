@@ -116,3 +116,74 @@ def collect_part_rows(experiments_root: Path = EXPERIMENTS_ROOT) -> tuple[list[d
             filas.extend(leidas)
             estado["UD9"] = f"{FUENTE_UD9.as_posix()} ({len(leidas)} filas)"
     return filas, estado
+
+
+# --- Tabla provisional con metricas de VALIDACION (Hito 2) ------------------------------
+def _float(valor: str) -> float:
+    return float(valor.strip())
+
+
+def _csv_dicts(path: Path) -> list[dict]:
+    with path.open("r", encoding="utf-8-sig", newline="") as source:
+        return list(csv.DictReader(source))
+
+
+def collect_validation_rows(experiments_root: Path = EXPERIMENTS_ROOT) -> tuple[list[dict], dict[str, str]]:
+    """Filas con metricas de validacion, nombradas con sufijo ``_val`` para no confundirlas con prueba.
+
+    Sirve para el Hito 2 (tabla inicial). Lee las tablas de validacion de cada parte; el
+    Hito 3 las reemplaza con las filas de prueba de collect_part_rows.
+    """
+    import json
+
+    filas: list[dict] = []
+    estado: dict[str, str] = {}
+
+    def fila(unidad, modelo, params, pct, tiempo, nombre, valor):
+        return {
+            "Unidad": unidad, "Modelo": modelo, "Params_Entrenables": float(params),
+            "Pct_Params_Entrenables": float(pct), "Tiempo_Entreno_s": float(tiempo),
+            "Metrica_Test_Nombre": nombre, "Metrica_Test_Valor": float(valor),
+        }
+
+    for unidad, archivo in (("UD6", "ud6_tabla_h2_validacion.csv"), ("UD7", "ud7_tabla_h2_validacion.csv")):
+        ruta = experiments_root / archivo
+        if not ruta.is_file():
+            estado[unidad] = "FALTA"
+            continue
+        for r in _csv_dicts(ruta):
+            for nombre, columna in (("F1_macro_val", "F1_macro_val"), ("Accuracy_val", "Acc_val")):
+                filas.append(fila(unidad, r["Modelo"], _float(r["Params_Entrenables"]),
+                                  _float(r["Pct_Params_Entrenables"]), _float(r["Tiempo_total_s"]),
+                                  nombre, _float(r[columna])))
+        estado[unidad] = f"{archivo}"
+
+    ruta = experiments_root / "ud8_tabla_h2_validacion.csv"
+    if ruta.is_file():
+        for r in _csv_dicts(ruta):
+            clave = r["Modelo"].strip().lower()
+            if clave not in {"dae", "vae"}:
+                continue  # la linea base (parche corrompido) no tiene parametros ni entrenamiento
+            historial = json.loads((experiments_root / f"ud8_{clave}.json").read_text(encoding="utf-8"))
+            tiempo = sum(h["tiempo_s"] for h in historial["historial"])
+            total = historial["parametros_totales"]
+            entrenables = historial["parametros_entrenables"]
+            for nombre, columna in (("MSE_val", "MSE_val"), ("PSNR_val", "PSNR_val_dB")):
+                filas.append(fila("UD8", r["Modelo"], entrenables, 100 * entrenables / total, tiempo,
+                                  nombre, _float(r[columna])))
+        estado["UD8"] = "ud8_tabla_h2_validacion.csv"
+    else:
+        estado["UD8"] = "FALTA"
+
+    ruta = experiments_root / FUENTE_UD9
+    if ruta.is_file():
+        for r in _csv_dicts(ruta):
+            for nombre, columna in (("F1_val", "f1_val"), ("AUC_val", "auc_val")):
+                if r[columna].strip().casefold() in {"", "nan", "none"}:
+                    continue
+                filas.append(fila("UD9", r["modelo"], _float(r["parametros"]), 100.0, _float(r["tiempo_s"]),
+                                  nombre, _float(r[columna])))
+        estado["UD9"] = FUENTE_UD9.as_posix()
+    else:
+        estado["UD9"] = "FALTA"
+    return filas, estado
