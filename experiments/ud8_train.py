@@ -36,6 +36,7 @@ NOISE_STD = 0.10
 CLOUD_LEVEL = 0.30
 KL_WEIGHT = 0.001
 LEARNING_RATE = 0.001
+EXAMPLE_CLASSES = ("AnnualCrop", "Forest", "Residential", "SeaLake")
 ABLATION_COLUMNS = (
     "Unidad", "Modelo", "Params_Entrenables", "Pct_Params_Entrenables",
     "Tiempo_Entreno_s", "Metrica_Test_Nombre", "Metrica_Test_Valor",
@@ -157,7 +158,12 @@ def load_models(root: Path) -> dict[str, nn.Module]:
 
 
 @torch.inference_mode()
-def evaluate(models: dict, split: str, batch_size: int) -> tuple[dict, dict, dict | None]:
+def evaluate(
+    models: dict,
+    split: str,
+    batch_size: int,
+    examples: dict[str, tuple[torch.Tensor, ...]] | None = None,
+) -> tuple[dict, dict, dict | None]:
     batches = make_loader(split, batch_size)
     names = ("ruidosa", *models)
     labels = []
@@ -170,6 +176,11 @@ def evaluate(models: dict, split: str, batch_size: int) -> tuple[dict, dict, dic
         inputs = noisy.to(DEVICE)
         outputs = {"ruidosa": noisy, **{name: model(inputs).cpu() for name, model in models.items()}}
         labels.append(classes)
+        if examples is not None and len(examples) < len(EXAMPLE_CLASSES):
+            for sample, label in enumerate(classes.tolist()):
+                class_name = CLASS_NAMES[label]
+                if class_name in EXAMPLE_CLASSES and class_name not in examples:
+                    examples[class_name] = (clean[sample], *(outputs[name][sample] for name in names))
         for name, output in outputs.items():
             metrics = per_image_metrics(output, clean)
             for key, values in metrics.items():
@@ -238,6 +249,35 @@ def plot_failures(worst: dict, split: str, path: Path) -> None:
     plt.close(fig)
 
 
+def plot_reconstruction_examples(examples: dict[str, tuple[torch.Tensor, ...]], path: Path) -> None:
+    classes = [name for name in EXAMPLE_CLASSES if name in examples]
+    if not classes:
+        return
+    fig, axes = plt.subplots(len(classes), 4, figsize=(9, 2.2 * len(classes)), squeeze=False, layout="constrained")
+    fig.suptitle("UD8 · Reconstrucciones en EuroSAT (validación)")
+    for row, class_name in enumerate(classes):
+        for column, (axis, image) in enumerate(zip(axes[row], examples[class_name])):
+            axis.imshow(tensor_to_image(image), interpolation="nearest")
+            axis.set_xticks([])
+            axis.set_yticks([])
+            if row == 0:
+                axis.set_title(("Original", "Ruido y nubes", "DAE", "VAE")[column])
+        axes[row, 0].set_ylabel(class_name)
+    fig.savefig(path, dpi=145)
+    plt.close(fig)
+
+
+def write_validation_table(logs: dict, report: dict, path: Path) -> None:
+    with path.open("w", encoding="utf-8", newline="") as target:
+        writer = csv.writer(target)
+        writer.writerow(("Modelo", "Muestras_val", "Mejor_epoca", "MSE_val", "PSNR_val_dB"))
+        for name, result in report["resultados"].items():
+            log = logs.get(name)
+            best_epoch = log["epoca_seleccionada"] if log else ""
+            label = name.upper() if log else "Parche corrompido"
+            writer.writerow((label, report["muestras"], best_epoch, f"{result['mse']:.8f}", f"{result['psnr']:.4f}"))
+
+
 def plot_latent(latent: dict, root: Path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(12, 5), layout="constrained")
     labels = latent["clase"]
@@ -279,7 +319,9 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=15)
     parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
     parser.add_argument("--output-root", type=Path, default=PROJECT_ROOT)
-    parser.add_argument("--evaluate-test", action="store_true", help="Evalúa checkpoints existentes en test, sin entrenar.")
+    evaluation = parser.add_mutually_exclusive_group()
+    evaluation.add_argument("--evaluate-validation", action="store_true", help="Genera las evidencias del Hito 2 con los checkpoints existentes.")
+    evaluation.add_argument("--evaluate-test", action="store_true", help="Evalúa checkpoints existentes en test, sin entrenar.")
     args = parser.parse_args()
     if args.epochs < 1 or args.batch_size < 1:
         parser.error("--epochs y --batch-size deben ser positivos.")
@@ -290,12 +332,12 @@ def main() -> None:
     if DEVICE.type == "cpu":
         torch.set_num_threads(min(4, torch.get_num_threads()))
 
-    if args.evaluate_test:
+    if args.evaluate_validation or args.evaluate_test:
         logs = {
             name: json.loads((experiments / f"ud8_{name}.json").read_text(encoding="utf-8"))
             for name in AUTOENCODERS
         }
-        split = "test"
+        split = "test" if args.evaluate_test else "val"
         batch_size = logs["dae"]["config"]["batch_size"]
     else:
         batch_size = args.batch_size
@@ -303,11 +345,16 @@ def main() -> None:
         plot_curves(logs, figures / "ud8_curvas.png")
         split = "val"
 
-    report, worst, latent = evaluate(load_models(root), split, batch_size)
-    write_json(experiments / f"ud8_{split}.json", report)
-    plot_failures(worst, split, figures / f"ud8_{split}_fallos.png")
-    if latent is not None:
-        plot_latent(latent, root)
+    examples = {} if split == "val" else None
+    report, worst, latent = evaluate(load_models(root), split, batch_size, examples)
+    if not args.evaluate_validation:
+        write_json(experiments / f"ud8_{split}.json", report)
+        plot_failures(worst, split, figures / f"ud8_{split}_fallos.png")
+        if latent is not None:
+            plot_latent(latent, root)
+    if examples is not None:
+        plot_reconstruction_examples(examples, figures / "ud8_reconstrucciones_h2.png")
+        write_validation_table(logs, report, experiments / "ud8_tabla_h2_validacion.csv")
     if split == "test":
         write_ablation_rows(logs, report, experiments / "ud8_ablation.csv")
     for name, result in report["resultados"].items():
