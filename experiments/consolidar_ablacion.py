@@ -2,12 +2,9 @@
 
 Uso (desde la raiz):  python experiments/consolidar_ablacion.py [--csv ruta] [--salida ruta]
 
-Junta las filas de prueba que cada parte exporta (experiments/ud6_ablation.csv,
-ud7_ablation.csv, ud8_ablation.csv y experiments/sequences/tabla_ablacion_secuencial.csv de
-la Parte 4), las une con las que ya tenga ablation_summary.csv (ganan las de las partes),
-quita duplicados, valida columnas y numeros, revisa los historiales y dibuja la figura.
-No entrena ni evalua nada: solo lee cifras que cada responsable ya genero en la prueba.
-Sale con codigo 1 si falta alguna parte, salvo que se pase --parcial.
+Lee las filas que cada parte agrego al CSV, quita duplicados (gana la ultima), valida
+columnas y numeros, revisa los historiales experiments/<modelo>.json y dibuja una figura
+con una grafica por metrica. No entrena nada y solo muestra cifras reales del CSV.
 """
 
 from __future__ import annotations
@@ -24,7 +21,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from backend.ablation import ABLATION_PATH, collect_part_rows, merge_rows, read_ablation, write_ablation
+from backend.ablation import ABLATION_PATH, merge_rows, read_ablation, write_ablation
 from backend.config import EXPERIMENTS_ROOT, FIGURES_ROOT
 
 HISTORY_KEYS = {"config", "epoca", "loss_train", "loss_val", "metrica_val", "tiempo_s",
@@ -42,9 +39,7 @@ def check_histories(directory: Path = EXPERIMENTS_ROOT) -> list[str]:
         except json.JSONDecodeError:
             avisos.append(f"{path.name}: no es JSON valido")
             continue
-        if not isinstance(data, dict) or "epoca" not in data:
-            continue  # reportes de val/test y el formato propio de UD8 no son historiales de la plantilla
-        faltan = HISTORY_KEYS - set(data)
+        faltan = HISTORY_KEYS - set(data if isinstance(data, dict) else [])
         if faltan:
             avisos.append(f"{path.name}: faltan llaves {sorted(faltan)}")
     return avisos
@@ -91,29 +86,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--csv", type=Path, default=ABLATION_PATH)
     parser.add_argument("--salida", type=Path, default=FIGURES_ROOT / FIGURE_NAME)
-    parser.add_argument("--raiz", type=Path, default=EXPERIMENTS_ROOT, help="carpeta con los CSV de cada parte")
-    parser.add_argument("--parcial", action="store_true", help="escribe el CSV aunque falte alguna parte")
     args = parser.parse_args()
 
-    de_partes, estado = collect_part_rows(args.raiz)
-    for unidad, detalle in estado.items():
-        print(f"  {unidad}: {detalle}")
-    faltan = [u for u, d in estado.items() if d == "FALTA"]
-    if faltan and not args.parcial:
-        print(f"Faltan las filas de {', '.join(faltan)}. Pidele a cada responsable que corra su evaluacion "
-              "de prueba (una sola vez) y suba su CSV; o usa --parcial para un borrador.")
-        return 1
-
-    existentes = read_ablation(args.csv)
-    rows = merge_rows(existentes + de_partes)
+    rows = merge_rows(read_ablation(args.csv))
     if not rows:
-        print("No hay filas que consolidar.")
+        print(f"{args.csv} no existe o esta vacio: nada que consolidar.")
         return 1
     write_ablation(rows, args.csv)
-    for aviso in check_histories(args.raiz):
+    for aviso in check_histories(args.csv.parent):
         print("AVISO", aviso)
     draw_figure(rows, args.salida)
-    print(f"{len(rows)} filas en {args.csv}; figura en {args.salida}")
+    print(f"{len(rows)} filas consolidadas en {args.csv}; figura en {args.salida}")
     return 0
 
 
