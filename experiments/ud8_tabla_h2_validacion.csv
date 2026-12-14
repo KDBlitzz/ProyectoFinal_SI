@@ -1,0 +1,4 @@
+Modelo,Muestras_val,Mejor_epoca,MSE_val,PSNR_val_dB
+Parche corrompido,600,,0.01204302,19.2218
+DAE,600,15,0.00580406,24.6855
+VAE,600,15,0.00691156,23.8592

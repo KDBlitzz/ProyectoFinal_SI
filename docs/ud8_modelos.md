@@ -1,6 +1,18 @@
-# UD8 · Entrenamiento y evaluación
+# Hito 2 · UD8 — Entrenamiento y reconstrucción
+
+Carlos Flores · Parte 3
 
 La corrupción y la evidencia del Hito 1 están en [UD8 · Hito 1](ud8_hito1.md).
+
+## Demostración y artefactos
+
+En el tablero, abre **Reconstrucción DAE/VAE**, elige un parche de validación y ajusta el ruido y el nivel de nubes. La pestaña muestra el original, la entrada degradada, las reconstrucciones de ambos modelos y sus métricas. Para reproducir la configuración evaluada, usa ruido 0.10 y nubes 0.30.
+
+- [Reconstrucciones de cuatro clases](../experiments/figures/ud8_reconstrucciones_h2.png). Cada fila muestra el primer parche de validación de su clase en el manifiesto.
+- [Curvas de entrenamiento y validación](../experiments/figures/ud8_curvas.png).
+- [Tabla descargable de validación](../experiments/ud8_tabla_h2_validacion.csv) y [métricas por clase](../experiments/ud8_val.json).
+
+Regenera la figura y la tabla con los checkpoints existentes mediante `python -m experiments.ud8_train --evaluate-validation`.
 
 ## Diseño del experimento
 
@@ -28,23 +40,4 @@ En la [proyección t-SNE](../experiments/figures/ud8_tsne.png) se observa solapa
 
 ## Integración con el orquestador
 
-`UD8Service()` respeta el contrato de demostración de `Parte_5`. Al construir el orquestador, se pueden inyectar los dos modelos cargados y el archivo de puntos t-SNE. Las rutas salen de `backend.config`.
-
-```python
-import json
-
-import torch
-
-from backend.config import EXPERIMENTS_ROOT, MODELS_ROOT
-from backend.services.ud8_latent_vae import AUTOENCODERS, UD8Service
-
-models = {}
-for name, model_class in AUTOENCODERS.items():
-    path = MODELS_ROOT / f"ud8_{name}.pt"
-    architecture = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
-    model = model_class(latent_dim=architecture["latent_dim"])
-    model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
-    models[name] = model
-
-ud8 = UD8Service(**models, latent_path=EXPERIMENTS_ROOT / "ud8_latent_vae.json")
-```
+`RNAPBackendService` llama a `cargar_ud8()` para cargar el DAE y el VAE desde `models/` e inyectarlos en `UD8Service`. Cada checkpoint `.pt` tiene un JSON con los parámetros de arquitectura. El servicio usa el modo `real` cuando dispone de ambos modelos y entrega al tablero las reconstrucciones y la proyección t-SNE. El Hito 2 usa el conjunto de validación de 600 parches para las cifras reportadas.
