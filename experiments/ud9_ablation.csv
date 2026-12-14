@@ -1,0 +1,3 @@
+Unidad,Modelo,Params_Entrenables,Pct_Params_Entrenables,Tiempo_Entreno_s,Metrica_Test_Nombre,Metrica_Test_Valor
+UD9,GRU,3681,100,3.008,F1,0.5185
+UD9,GRU,3681,100,3.008,AUC,0.6873
