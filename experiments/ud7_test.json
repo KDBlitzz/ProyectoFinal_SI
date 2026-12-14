@@ -1,0 +1,894 @@
+{
+  "split": "test",
+  "fecha": "2026-12-14T07:51:47",
+  "dispositivo": "cpu",
+  "n_imagenes": 600,
+  "clases": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "resultados": {
+    "vit_full_ft": {
+      "accuracy": 0.9767,
+      "f1_macro": 0.9767,
+      "f1_por_clase": {
+        "AnnualCrop": 0.9756,
+        "Forest": 1.0,
+        "HerbaceousVegetation": 0.9492,
+        "Highway": 0.9593,
+        "Industrial": 1.0,
+        "Pasture": 0.9831,
+        "PermanentCrop": 0.9748,
+        "Residential": 0.9836,
+        "River": 0.9667,
+        "SeaLake": 0.9744
+      },
+      "matriz_confusion": [
+        [
+          60,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          60,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          56,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          58,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          58,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          58,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          57
+        ]
+      ],
+      "parametros_entrenables": 85806346,
+      "parametros_totales": 85806346,
+      "pct_entrenables": 100.0,
+      "epocas": 7,
+      "tiempo_total_s": 84.9,
+      "tiempo_por_epoca_s": 12.12,
+      "gpu_entrenamiento": "Tesla T4",
+      "mejor_epoca_val": 7,
+      "errores_mas_confiados": [
+        {
+          "ruta": "data/vision/images/test/SeaLake/SeaLake_2265.jpg",
+          "real": "SeaLake",
+          "predicha": "AnnualCrop",
+          "confianza": 0.9999
+        },
+        {
+          "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_65.jpg",
+          "real": "HerbaceousVegetation",
+          "predicha": "Residential",
+          "confianza": 0.9976
+        },
+        {
+          "ruta": "data/vision/images/test/Pasture/Pasture_439.jpg",
+          "real": "Pasture",
+          "predicha": "AnnualCrop",
+          "confianza": 0.9973
+        },
+        {
+          "ruta": "data/vision/images/test/River/River_2181.jpg",
+          "real": "River",
+          "predicha": "Highway",
+          "confianza": 0.9874
+        },
+        {
+          "ruta": "data/vision/images/test/PermanentCrop/PermanentCrop_2477.jpg",
+          "real": "PermanentCrop",
+          "predicha": "HerbaceousVegetation",
+          "confianza": 0.962
+        },
+        {
+          "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_1887.jpg",
+          "real": "HerbaceousVegetation",
+          "predicha": "PermanentCrop",
+          "confianza": 0.9579
+        },
+        {
+          "ruta": "data/vision/images/test/River/River_1575.jpg",
+          "real": "River",
+          "predicha": "Highway",
+          "confianza": 0.9389
+        },
+        {
+          "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_271.jpg",
+          "real": "HerbaceousVegetation",
+          "predicha": "River",
+          "confianza": 0.9318
+        },
+        {
+          "ruta": "data/vision/images/test/Highway/Highway_1230.jpg",
+          "real": "Highway",
+          "predicha": "Residential",
+          "confianza": 0.9125
+        },
+        {
+          "ruta": "data/vision/images/test/SeaLake/SeaLake_1573.jpg",
+          "real": "SeaLake",
+          "predicha": "River",
+          "confianza": 0.9001
+        },
+        {
+          "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_2956.jpg",
+          "real": "HerbaceousVegetation",
+          "predicha": "Highway",
+          "confianza": 0.8558
+        },
+        {
+          "ruta": "data/vision/images/test/SeaLake/SeaLake_2592.jpg",
+          "real": "SeaLake",
+          "predicha": "Highway",
+          "confianza": 0.7612
+        }
+      ]
+    },
+    "vit_lora_r4": {
+      "accuracy": 0.9783,
+      "f1_macro": 0.9784,
+      "f1_por_clase": {
+        "AnnualCrop": 0.9748,
+        "Forest": 1.0,
+        "HerbaceousVegetation": 0.9593,
+        "Highway": 0.9672,
+        "Industrial": 0.9916,
+        "Pasture": 0.9833,
+        "PermanentCrop": 0.9492,
+        "Residential": 0.9917,
+        "River": 0.9748,
+        "SeaLake": 0.9916
+      },
+      "matriz_confusion": [
+        [
+          58,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          60,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          59,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          59,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          59,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          56,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          58,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          59
+        ]
+      ],
+      "parametros_entrenables": 376330,
+      "parametros_totales": 86174986,
+      "pct_entrenables": 0.4367,
+      "epocas": 7,
+      "tiempo_total_s": 92.3,
+      "tiempo_por_epoca_s": 13.18,
+      "gpu_entrenamiento": "Tesla T4",
+      "mejor_epoca_val": 7,
+      "errores_mas_confiados": [
+        {
+          "ruta": "data/vision/images/test/Highway/Highway_1230.jpg",
+          "real": "Highway",
+          "predicha": "Residential",
+          "confianza": 0.9961
+        },
+        {
+          "ruta": "data/vision/images/test/River/River_2181.jpg",
+          "real": "River",
+          "predicha": "Highway",
+          "confianza": 0.9954
+        },
+        {
+          "ruta": "data/vision/images/test/PermanentCrop/PermanentCrop_417.jpg",
+          "real": "PermanentCrop",
+          "predicha": "HerbaceousVegetation",
+          "confianza": 0.9936
+        },
+        {
+          "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_1887.jpg",
+          "real": "HerbaceousVegetation",
+          "predicha": "PermanentCrop",
+          "confianza": 0.9467
+        },
+        {
+          "ruta": "data/vision/images/test/AnnualCrop/AnnualCrop_884.jpg",
+          "real": "AnnualCrop",
+          "predicha": "Pasture",
+          "confianza": 0.94
+        },
+        {
+          "ruta": "data/vision/images/test/PermanentCrop/PermanentCrop_2477.jpg",
+          "real": "PermanentCrop",
+          "predicha": "HerbaceousVegetation",
+          "confianza": 0.9358
+        },
+        {
+          "ruta": "data/vision/images/test/River/River_1575.jpg",
+          "real": "River",
+          "predicha": "Highway",
+          "confianza": 0.9044
+        },
+        {
+          "ruta": "data/vision/images/test/SeaLake/SeaLake_2265.jpg",
+          "real": "SeaLake",
+          "predicha": "AnnualCrop",
+          "confianza": 0.8895
+        },
+        {
+          "ruta": "data/vision/images/test/Pasture/Pasture_1015.jpg",
+          "real": "Pasture",
+          "predicha": "River",
+          "confianza": 0.7546
+        },
+        {
+          "ruta": "data/vision/images/test/PermanentCrop/PermanentCrop_677.jpg",
+          "real": "PermanentCrop",
+          "predicha": "HerbaceousVegetation",
+          "confianza": 0.7521
+        },
+        {
+          "ruta": "data/vision/images/test/AnnualCrop/AnnualCrop_2861.jpg",
+          "real": "AnnualCrop",
+          "predicha": "PermanentCrop",
+          "confianza": 0.5487
+        },
+        {
+          "ruta": "data/vision/images/test/PermanentCrop/PermanentCrop_2178.jpg",
+          "real": "PermanentCrop",
+          "predicha": "HerbaceousVegetation",
+          "confianza": 0.5449
+        }
+      ]
+    },
+    "vit_lora_r8": {
+      "accuracy": 0.9817,
+      "f1_macro": 0.9816,
+      "f1_por_clase": {
+        "AnnualCrop": 0.9833,
+        "Forest": 0.9917,
+        "HerbaceousVegetation": 0.9492,
+        "Highway": 0.9833,
+        "Industrial": 1.0,
+        "Pasture": 0.9917,
+        "PermanentCrop": 0.9587,
+        "Residential": 0.9836,
+        "River": 0.9831,
+        "SeaLake": 0.9916
+      },
+      "matriz_confusion": [
+        [
+          59,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          60,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          56,
+          0,
+          0,
+          0,
+          3,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          58,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          58,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          59
+        ]
+      ],
+      "parametros_entrenables": 744970,
+      "parametros_totales": 86543626,
+      "pct_entrenables": 0.8608,
+      "epocas": 7,
+      "tiempo_total_s": 95.3,
+      "tiempo_por_epoca_s": 13.62,
+      "gpu_entrenamiento": "Tesla T4",
+      "mejor_epoca_val": 6,
+      "errores_mas_confiados": [
+        {
+          "ruta": "data/vision/images/test/Highway/Highway_1230.jpg",
+          "real": "Highway",
+          "predicha": "Residential",
+          "confianza": 0.9986
+        },
+        {
+          "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_1887.jpg",
+          "real": "HerbaceousVegetation",
+          "predicha": "PermanentCrop",
+          "confianza": 0.9847
+        },
+        {
+          "ruta": "data/vision/images/test/River/River_2181.jpg",
+          "real": "River",
+          "predicha": "Highway",
+          "confianza": 0.9828
+        },
+        {
+          "ruta": "data/vision/images/test/SeaLake/SeaLake_2265.jpg",
+          "real": "SeaLake",
+          "predicha": "AnnualCrop",
+          "confianza": 0.9816
+        },
+        {
+          "ruta": "data/vision/images/test/River/River_2420.jpg",
+          "real": "River",
+          "predicha": "Forest",
+          "confianza": 0.9747
+        },
+        {
+          "ruta": "data/vision/images/test/PermanentCrop/PermanentCrop_2477.jpg",
+          "real": "PermanentCrop",
+          "predicha": "HerbaceousVegetation",
+          "confianza": 0.9385
+        },
+        {
+          "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_2956.jpg",
+          "real": "HerbaceousVegetation",
+          "predicha": "Residential",
+          "confianza": 0.9344
+        },
+        {
+          "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_533.jpg",
+          "real": "HerbaceousVegetation",
+          "predicha": "PermanentCrop",
+          "confianza": 0.7574
+        },
+        {
+          "ruta": "data/vision/images/test/AnnualCrop/AnnualCrop_884.jpg",
+          "real": "AnnualCrop",
+          "predicha": "Pasture",
+          "confianza": 0.7462
+        },
+        {
+          "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_2562.jpg",
+          "real": "HerbaceousVegetation",
+          "predicha": "PermanentCrop",
+          "confianza": 0.7344
+        },
+        {
+          "ruta": "data/vision/images/test/PermanentCrop/PermanentCrop_417.jpg",
+          "real": "PermanentCrop",
+          "predicha": "HerbaceousVegetation",
+          "confianza": 0.4794
+        }
+      ]
+    },
+    "vit_lora_r16": {
+      "accuracy": 0.9717,
+      "f1_macro": 0.9717,
+      "f1_por_clase": {
+        "AnnualCrop": 0.9667,
+        "Forest": 0.9833,
+        "HerbaceousVegetation": 0.95,
+        "Highway": 0.9752,
+        "Industrial": 0.9916,
+        "Pasture": 0.9756,
+        "PermanentCrop": 0.9492,
+        "Residential": 0.9677,
+        "River": 0.9831,
+        "SeaLake": 0.9744
+      },
+      "matriz_confusion": [
+        [
+          58,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          59,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          57,
+          0,
+          0,
+          0,
+          1,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          59,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          2,
+          0,
+          0,
+          1,
+          56,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          58,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          57
+        ]
+      ],
+      "parametros_entrenables": 1482250,
+      "parametros_totales": 87280906,
+      "pct_entrenables": 1.6983,
+      "epocas": 7,
+      "tiempo_total_s": 105.2,
+      "tiempo_por_epoca_s": 15.04,
+      "gpu_entrenamiento": "Tesla T4",
+      "mejor_epoca_val": 7,
+      "errores_mas_confiados": [
+        {
+          "ruta": "data/vision/images/test/SeaLake/SeaLake_2265.jpg",
+          "real": "SeaLake",
+          "predicha": "AnnualCrop",
+          "confianza": 0.9996
+        },
+        {
+          "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_1887.jpg",
+          "real": "HerbaceousVegetation",
+          "predicha": "PermanentCrop",
+          "confianza": 0.9991
+        },
+        {
+          "ruta": "data/vision/images/test/PermanentCrop/PermanentCrop_2477.jpg",
+          "real": "PermanentCrop",
+          "predicha": "HerbaceousVegetation",
+          "confianza": 0.9982
+        },
+        {
+          "ruta": "data/vision/images/test/Highway/Highway_1230.jpg",
+          "real": "Highway",
+          "predicha": "Residential",
+          "confianza": 0.9972
+        },
+        {
+          "ruta": "data/vision/images/test/River/River_2181.jpg",
+          "real": "River",
+          "predicha": "Highway",
+          "confianza": 0.9904
+        },
+        {
+          "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_65.jpg",
+          "real": "HerbaceousVegetation",
+          "predicha": "Residential",
+          "confianza": 0.9867
+        },
+        {
+          "ruta": "data/vision/images/test/PermanentCrop/PermanentCrop_417.jpg",
+          "real": "PermanentCrop",
+          "predicha": "HerbaceousVegetation",
+          "confianza": 0.9734
+        },
+        {
+          "ruta": "data/vision/images/test/PermanentCrop/PermanentCrop_2447.jpg",
+          "real": "PermanentCrop",
+          "predicha": "AnnualCrop",
+          "confianza": 0.9603
+        },
+        {
+          "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_712.jpg",
+          "real": "HerbaceousVegetation",
+          "predicha": "Residential",
+          "confianza": 0.9445
+        },
+        {
+          "ruta": "data/vision/images/test/River/River_2420.jpg",
+          "real": "River",
+          "predicha": "Highway",
+          "confianza": 0.7791
+        },
+        {
+          "ruta": "data/vision/images/test/Industrial/Industrial_1910.jpg",
+          "real": "Industrial",
+          "predicha": "Residential",
+          "confianza": 0.7766
+        },
+        {
+          "ruta": "data/vision/images/test/AnnualCrop/AnnualCrop_2861.jpg",
+          "real": "AnnualCrop",
+          "predicha": "PermanentCrop",
+          "confianza": 0.7012
+        }
+      ]
+    }
+  }
+}
