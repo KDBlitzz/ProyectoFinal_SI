@@ -20,6 +20,26 @@
       "pagina": "https://drive.google.com/file/d/1LUrEcRuK0j_7xoQCp5AvoztsYFk5_ZHY/view",
       "bytes": 2995789,
       "sha256": "370b7336beeeada7b1d4afa87fa3a0f5cfc271b0e50d96de58855abb0ea391f1"
+    },
+    {
+      "archivo": "ud7_vit_lora_r4.pt",
+      "unidad": "UD7",
+      "descripcion": "Adaptadores LoRA r = 4 y cabeza del ViT-B/16; el backbone se carga desde los pesos de timm",
+      "en_repositorio": true,
+      "url": "https://drive.usercontent.google.com/download?id=1JFoJcQszpMVjI5UbHOtaSnu5J1QfpPTc&export=download&confirm=t",
+      "pagina": "https://drive.google.com/file/d/1JFoJcQszpMVjI5UbHOtaSnu5J1QfpPTc/view",
+      "bytes": 1521229,
+      "sha256": "b5651cb40301685736ea0086947ef3cd358c8a414ad5e01da6e09918fec572f8"
+    },
+    {
+      "archivo": "ud7_vit_lora_r16.pt",
+      "unidad": "UD7",
+      "descripcion": "Adaptadores LoRA r = 16 y cabeza del ViT-B/16; el backbone se carga desde los pesos de timm",
+      "en_repositorio": true,
+      "url": "https://drive.usercontent.google.com/download?id=1i93DDgvfmjqYWQuAh-6if1z-61BqwcEh&export=download&confirm=t",
+      "pagina": "https://drive.google.com/file/d/1i93DDgvfmjqYWQuAh-6if1z-61BqwcEh/view",
+      "bytes": 5945029,
+      "sha256": "ef314cb9405f9d7c7be8cdfcedb7610f11372a8eafaebc7ba78a55dd8eaf1265"
     }
   ]
 }
