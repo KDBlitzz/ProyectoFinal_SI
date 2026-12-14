@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 data/sequences/Algerian_forest_fires_dataset_UPDATE.csv
 data/sequences/open_meteo_*.csv
+models/ud7_vit_full_ft.pt
+models/*.parcial
