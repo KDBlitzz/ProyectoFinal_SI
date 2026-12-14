@@ -1,0 +1,14 @@
+fecha,region,temp,humedad,viento,lluvia,etiqueta,prob_riesgo,pred_clase,umbral_usado,modelo,correcto,tipo_error,error_absoluto
+2012-09-17,Bejaia,28.7,74.0,11.5,0.0,1,0.2402,0,0.48,secuencial_gru,0,Falso negativo (incendio no alertado),0.7598
+2012-09-18,Bejaia,29.7,75.0,9.4,0.0,1,0.268,0,0.48,secuencial_gru,0,Falso negativo (incendio no alertado),0.732
+2012-09-21,Bejaia,35.1,53.0,12.6,0.0,1,0.2775,0,0.48,secuencial_gru,0,Falso negativo (incendio no alertado),0.7225
+2012-09-19,Bejaia,27.9,79.0,13.0,0.0,1,0.3132,0,0.48,secuencial_gru,0,Falso negativo (incendio no alertado),0.6868
+2012-09-20,Bejaia,26.3,89.0,16.5,0.3,1,0.3135,0,0.48,secuencial_gru,0,Falso negativo (incendio no alertado),0.6865
+2012-09-24,Sidi_Bel_Abbes,25.6,63.0,19.1,0.5,0,0.6568,1,0.48,secuencial_gru,0,Falso positivo (falsa alarma),0.6568
+2012-09-27,Bejaia,28.6,84.0,14.7,0.2,1,0.4055,0,0.48,secuencial_gru,0,Falso negativo (incendio no alertado),0.5945
+2012-09-20,Sidi_Bel_Abbes,31.1,57.0,14.5,0.0,0,0.5922,1,0.48,secuencial_gru,0,Falso positivo (falsa alarma),0.5922
+2012-09-15,Sidi_Bel_Abbes,32.3,44.0,13.6,0.0,1,0.4278,0,0.48,secuencial_gru,0,Falso negativo (incendio no alertado),0.5722
+2012-09-26,Sidi_Bel_Abbes,30.6,60.0,17.7,1.0,1,0.4384,0,0.48,secuencial_gru,0,Falso negativo (incendio no alertado),0.5616
+2012-09-14,Sidi_Bel_Abbes,29.0,58.0,14.2,0.0,1,0.4393,0,0.48,secuencial_gru,0,Falso negativo (incendio no alertado),0.5607
+2012-09-16,Sidi_Bel_Abbes,34.6,31.0,10.6,0.0,1,0.4515,0,0.48,secuencial_gru,0,Falso negativo (incendio no alertado),0.5485
+2012-09-25,Sidi_Bel_Abbes,25.2,68.0,15.5,0.8,0,0.5275,1,0.48,secuencial_gru,0,Falso positivo (falsa alarma),0.5275

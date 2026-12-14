@@ -408,7 +408,7 @@ def ejecutar_ablacion_modelos(
     seed: int = SEED,
     device: torch.device = DEVICE,
 ) -> tuple[pd.DataFrame, dict[str, dict[str, Any]], str]:
-    """Train and compare all three architectures under the same settings."""
+    """Train all architectures, select on validation, and test only the winner."""
     RESULTADOS_DIR.mkdir(parents=True, exist_ok=True)
     train, val, test = (splits[name] for name in ("train", "val", "test"))
     modelos: dict[str, dict[str, Any]] = {}
@@ -430,42 +430,30 @@ def ejecutar_ablacion_modelos(
             seed=seed,
             device=device,
         )
-        umbral = historial["config"]["umbral_optimo_val"]
-        metricas, probabilidades = evaluar_particion(
-            modelo, test["X_scaled"], test["y"], umbral=umbral, device=device
-        )
         nombre = f"secuencial_{tipo}"
         (RESULTADOS_DIR / f"{nombre}.json").write_text(
             json.dumps(historial, indent=2, ensure_ascii=False, allow_nan=False),
             encoding="utf-8",
         )
-        (RESULTADOS_DIR / f"{nombre}_test.json").write_text(
-            json.dumps(metricas, indent=2, ensure_ascii=False, allow_nan=False),
-            encoding="utf-8",
-        )
-        exportar_modelo_secuencial(modelo, escalador, historial, metricas, nombre, train["X"].shape[1])
         modelos[tipo] = {
             "modelo": modelo,
             "historial": historial,
-            "metricas_test": metricas,
-            "probs_test": probabilidades,
         }
         filas.append(
             {
                 "modelo": tipo.upper(),
                 "parametros": historial["parametros_totales"],
                 "tiempo_s": historial["tiempo_s"],
-                "umbral_val": umbral,
+                "umbral_val": historial["config"]["umbral_optimo_val"],
                 "f1_val": historial["config"]["f1_val_optimo"],
                 "auc_val": historial["config"]["auc_val"],
-                "f1_test": metricas["f1"],
-                "auc_test": metricas["auc"],
-                "precision_test": metricas["precision"],
-                "recall_test": metricas["recall"],
+                "f1_test": None,
+                "auc_test": None,
+                "precision_test": None,
+                "recall_test": None,
             }
         )
 
-    tabla = pd.DataFrame(filas)
     mejor_tipo = max(
         filas,
         key=lambda fila: (
@@ -474,14 +462,37 @@ def ejecutar_ablacion_modelos(
         ),
     )["modelo"].lower()
     mejor = modelos[mejor_tipo]
+    metricas_test, probabilidades_test = evaluar_particion(
+        mejor["modelo"],
+        test["X_scaled"],
+        test["y"],
+        umbral=mejor["historial"]["config"]["umbral_optimo_val"],
+        device=device,
+    )
+    mejor["metricas_test"] = metricas_test
+    mejor["probs_test"] = probabilidades_test
+    fila_mejor = next(fila for fila in filas if fila["modelo"].lower() == mejor_tipo)
+    fila_mejor.update(
+        {
+            "f1_test": metricas_test["f1"],
+            "auc_test": metricas_test["auc"],
+            "precision_test": metricas_test["precision"],
+            "recall_test": metricas_test["recall"],
+        }
+    )
+    (RESULTADOS_DIR / f"secuencial_{mejor_tipo}_test.json").write_text(
+        json.dumps(metricas_test, indent=2, ensure_ascii=False, allow_nan=False),
+        encoding="utf-8",
+    )
     exportar_modelo_secuencial(
         mejor["modelo"],
         escalador,
         mejor["historial"],
-        mejor["metricas_test"],
+        metricas_test,
         "mejor_secuencial",
         train["X"].shape[1],
     )
+    tabla = pd.DataFrame(filas)
     tabla.to_csv(RESULTADOS_DIR / "tabla_ablacion_secuencial.csv", index=False)
     return tabla, modelos, mejor_tipo
 

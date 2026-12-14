@@ -37,6 +37,88 @@ class SecuenciasTests(unittest.TestCase):
         self.assertLessEqual(threshold, 0.85)
         self.assertEqual(score, 1.0)
 
+    def test_model_comparison_uses_validation_for_selection_and_tests_only_winner(self):
+        labels = {
+            "train": np.array([0, 1, 0, 1]),
+            "val": np.array([0, 1, 0, 1]),
+            "test": np.array([1, 1, 0]),
+        }
+        splits = {
+            name: {
+                "X": np.zeros((len(y), 30, 4), dtype=np.float32),
+                "X_scaled": np.zeros((len(y), 30, 4), dtype=np.float32),
+                "y": y,
+            }
+            for name, y in labels.items()
+        }
+        validation_results = {
+            "rnn": (0.6, 0.8),
+            "bilstm": (0.7, 0.7),
+            "gru": (0.7, 0.9),
+        }
+
+        def fake_train(tipo, X_train, y_train, X_val, y_val, **options):
+            self.assertEqual(len(X_train), len(y_train))
+            self.assertEqual(len(X_val), len(y_val))
+            self.assertIn("seed", options)
+            f1_val, auc_val = validation_results[tipo]
+            historial = {
+                "config": {
+                    "umbral_optimo_val": 0.4,
+                    "f1_val_optimo": f1_val,
+                    "auc_val": auc_val,
+                },
+                "epoca": [1],
+                "loss_train": [0.8],
+                "loss_val": [0.7],
+                "metrica_val": [f1_val],
+                "tiempo_s": 1.0,
+                "parametros_totales": 10,
+                "parametros_entrenables": 10,
+            }
+            return ModeloSecuencial(tipo=tipo, hidden=2, dropout=0.0), historial
+
+        test_metrics = {
+            "f1": 0.75,
+            "auc": 0.82,
+            "precision": 0.8,
+            "recall": 0.7,
+        }
+        test_probabilities = np.array([0.8, 0.7, 0.2], dtype=np.float32)
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            results_root = Path(temporary_directory) / "results"
+            with (
+                patch.object(secuencias, "RESULTADOS_DIR", results_root),
+                patch.object(
+                    secuencias, "entrenar_modelo_secuencial", side_effect=fake_train
+                ),
+                patch.object(
+                    secuencias,
+                    "evaluar_particion",
+                    return_value=(test_metrics, test_probabilities),
+                ) as evaluate,
+                patch.object(secuencias, "exportar_modelo_secuencial") as export,
+            ):
+                table, models, winner = secuencias.ejecutar_ablacion_modelos(
+                    splits, EscaladorClima()
+                )
+
+        self.assertEqual(winner, "gru")
+        self.assertEqual(evaluate.call_count, 1)
+        np.testing.assert_array_equal(
+            evaluate.call_args.args[1], splits["test"]["X_scaled"]
+        )
+        np.testing.assert_array_equal(evaluate.call_args.args[2], labels["test"])
+        self.assertIn("metricas_test", models["gru"])
+        self.assertNotIn("metricas_test", models["rnn"])
+        self.assertEqual(export.call_count, 1)
+        self.assertEqual(export.call_args.args[4], "mejor_secuencial")
+        self.assertEqual(
+            table.set_index("modelo").loc["GRU", "f1_test"], test_metrics["f1"]
+        )
+        self.assertTrue(np.isnan(table.set_index("modelo").loc["RNN", "f1_test"]))
+
     def test_evaluation_reports_auc_and_refuses_empty_partitions(self):
         model = ModeloSecuencial(tipo="gru")
         inputs = np.zeros((4, 30, 4), dtype=np.float32)
