@@ -1,0 +1,9 @@
+Unidad,Modelo,Params_Entrenables,Pct_Params_Entrenables,Tiempo_Entreno_s,Metrica_Test_Nombre,Metrica_Test_Valor
+UD7,ViT-B/16 Full FT,85806346,100.0,84.9,F1_macro,0.9767
+UD7,ViT-B/16 Full FT,85806346,100.0,84.9,Accuracy,0.9767
+UD7,ViT-B/16 LoRA r=4,376330,0.4367,92.3,F1_macro,0.9784
+UD7,ViT-B/16 LoRA r=4,376330,0.4367,92.3,Accuracy,0.9783
+UD7,ViT-B/16 LoRA r=8,744970,0.8608,95.3,F1_macro,0.9816
+UD7,ViT-B/16 LoRA r=8,744970,0.8608,95.3,Accuracy,0.9817
+UD7,ViT-B/16 LoRA r=16,1482250,1.6983,105.2,F1_macro,0.9717
+UD7,ViT-B/16 LoRA r=16,1482250,1.6983,105.2,Accuracy,0.9717
