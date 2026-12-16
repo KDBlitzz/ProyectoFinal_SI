@@ -7,6 +7,7 @@ Uso, desde la raíz del repositorio:
     python -m experiments.ud6_train                 entrena, valida y guarda todo
     python -m experiments.ud6_train --smoke         prueba rápida: 1 época y pocos lotes
     python -m experiments.ud6_train --evaluar-test  Hito 3: evalúa UNA vez en la prueba sellada
+    python -m experiments.ud6_train --fallos        Hito 3: Grad-CAM de los fallos de prueba ya registrados
 
 El entrenamiento usa la partición compartida (data/manifest.csv, 1 800 / 600 / 600) y los
 cargadores de data/datasets.py. La media y la desviación de cada canal se calculan solo con
@@ -277,6 +278,49 @@ def figura_gradcam(modelo: nn.Module, metadatos: dict, split: str, destino: Path
     modelo.to(DEVICE)
 
 
+def figura_gradcam_fallos(modelo: nn.Module, metadatos: dict, reporte: dict, destino: Path) -> None:
+    """Grad-CAM de los errores con más confianza: hacia la clase predicha y hacia la real.
+
+    Comparar los dos mapas muestra en qué se fijó el modelo para equivocarse y si la
+    evidencia de la clase correcta estaba en otra zona de la imagen.
+    """
+    fallos = reporte["errores_con_mas_confianza"]
+    modelo_cpu = modelo.to("cpu").eval()
+    fig, ejes = plt.subplots(3, len(fallos), figsize=(3.1 * len(fallos), 9.6), squeeze=False)
+    for k, fallo in enumerate(fallos):
+        with Image.open(PROJECT_ROOT / fallo["ruta"]) as fuente:
+            imagen = fuente.convert("RGB")
+        x = preparar_imagen(imagen, metadatos)
+        mapa_predicha, _ = calcular_gradcam(modelo_cpu, x, clase=CLASS_NAMES.index(fallo["predicha"]))
+        mapa_real, _ = calcular_gradcam(modelo_cpu, x, clase=CLASS_NAMES.index(fallo["real"]))
+        grande = imagen.resize(mapa_real.shape[::-1], Image.Resampling.BILINEAR)
+        ejes[0, k].imshow(imagen)
+        ejes[0, k].set_title(f"real: {fallo['real']}", fontsize=9)
+        ejes[1, k].imshow(grande)
+        ejes[1, k].imshow(mapa_predicha, cmap="jet", alpha=0.45, vmin=0, vmax=1)
+        ejes[1, k].set_title(f"predice {fallo['predicha']}\n(confianza {fallo['confianza']:.2f})", fontsize=8)
+        ejes[2, k].imshow(grande)
+        ejes[2, k].imshow(mapa_real, cmap="jet", alpha=0.45, vmin=0, vmax=1)
+        ejes[2, k].set_title(f"evidencia de {fallo['real']}", fontsize=8)
+    for eje in ejes.ravel():
+        eje.axis("off")
+    fig.suptitle(f"UD6 · Grad-CAM de los errores con más confianza ({reporte['split']})")
+    fig.tight_layout()
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(destino, dpi=140)
+    plt.close(fig)
+    modelo.to(DEVICE)
+
+
+def flujo_fallos() -> None:
+    """Hito 3: Grad-CAM sobre los fallos ya registrados en ud6_test.json. No vuelve a evaluar."""
+    modelo, metadatos = cargar_modelo()
+    reporte = json.loads((EXPERIMENTS_ROOT / "ud6_test.json").read_text(encoding="utf-8"))
+    destino = FIGURES_ROOT / "ud6_gradcam_fallos_test.png"
+    figura_gradcam_fallos(modelo, metadatos, reporte, destino)
+    print(f"Grad-CAM de {len(reporte['errores_con_mas_confianza'])} fallos de prueba en {destino.relative_to(PROJECT_ROOT)}")
+
+
 def reporte_por_clase(resultado: dict, split: str, n_fallos: int = 5) -> dict:
     """F1 por clase, matriz de confusión y los errores con más confianza."""
     y_real, y_pred, confianza = resultado["y_real"], resultado["y_pred"], resultado["confianza"]
@@ -445,9 +489,12 @@ def main() -> None:
     parser.add_argument("--num-workers", type=int, default=0)
     parser.add_argument("--smoke", action="store_true", help="prueba rápida sin guardar nada")
     parser.add_argument("--evaluar-test", action="store_true", help="Hito 3: evalúa una vez en prueba")
+    parser.add_argument("--fallos", action="store_true", help="Hito 3: Grad-CAM de los fallos de prueba")
     args = parser.parse_args()
     print(f"Dispositivo: {DEVICE} ({GPU}) · raíz: {PROJECT_ROOT}")
-    if args.evaluar_test:
+    if args.fallos:
+        flujo_fallos()
+    elif args.evaluar_test:
         flujo_prueba()
     else:
         flujo_entrenamiento(args)
