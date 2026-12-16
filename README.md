@@ -191,4 +191,20 @@ asignan en ciclo; por defecto usan validacion, y la prueba solo se usa una vez, 
  
 **Servicio de la Parte 4.** `ventanas_prueba()` debe devolver las ventanas reales de la
 particion de prueba; las del stub son sinteticas y solo sirven para la interfaz.
- 
+
+### Pestana Estadisticas
+
+Muestra la tabla consolidada, las tablas de cada unidad (UD6 a UD9), las figuras de
+prueba, las curvas de entrenamiento y el conteo verde/amarillo/rojo de la fusion en los
+escenarios emparejados de prueba (pesos y umbrales fijos, semilla 42).
+
+Para regenerar la tabla y la figura con datos de prueba (sin `--provisional-validacion`):
+
+```powershell
+python experiments\consolidar_ablacion.py
+python auditor.py --hito 3
+```
+
+## Video de respaldo
+
+PENDIENTE: pegar aqui el enlace (2 a 3 minutos, sin cortes).
