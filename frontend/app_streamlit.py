@@ -50,6 +50,18 @@ def _semaforo_html(color: str, score: float) -> str:
     )
 
 
+def _mostrar_figuras(figuras: tuple[tuple[str, str], ...]) -> None:
+    disponibles = [(titulo, FIGURES_ROOT / archivo) for titulo, archivo in figuras]
+    disponibles = [(titulo, ruta) for titulo, ruta in disponibles if ruta.is_file()]
+    if not disponibles:
+        st.info("Aun no hay figuras disponibles.")
+        return
+    for inicio in range(0, len(disponibles), 2):
+        columnas = st.columns(2)
+        for columna, (titulo, ruta) in zip(columnas, disponibles[inicio : inicio + 2]):
+            columna.image(str(ruta), caption=titulo, use_container_width=True)
+
+
 servicio = obtener_servicio()
 estado = servicio.estado()
 
@@ -87,8 +99,8 @@ else:
     imagen = servicio.cargar_imagen(elegida["ruta"])
     etiqueta_real = elegida["clase"]
 
-tab_visor, tab_reconstruccion, tab_riesgo, tab_auditoria = st.tabs(
-    ["Visor satelital", "Reconstruccion DAE/VAE", "Pronostico de riesgo", "Auditoria"]
+tab_visor, tab_reconstruccion, tab_riesgo, tab_estadisticas, tab_auditoria = st.tabs(
+    ["Visor satelital", "Reconstruccion DAE/VAE", "Pronostico de riesgo", "Estadisticas", "Auditoria"]
 )
 
 with tab_visor:
@@ -158,6 +170,37 @@ with tab_riesgo:
         c4.metric("Score medio", f"{escenarios['score_medio']:.2f}")
         st.dataframe(pd.DataFrame(escenarios["pares"]).drop(columns=["ruta"]))
         st.caption(f"Particion {escenarios['split']}, semilla {escenarios['seed']}: {escenarios['regla']}.")
+
+with tab_estadisticas:
+    tab_resultados, tab_anexos = st.tabs(["Imagenes / resultados", "Anexos"])
+    with tab_resultados:
+        st.subheader("Resultados cuantitativos")
+        ablacion = servicio.tabla_ablacion()
+        if ablacion:
+            st.dataframe(pd.DataFrame(ablacion), use_container_width=True)
+        else:
+            st.info("Aun no hay resultados en experiments/ablation_summary.csv.")
+        st.subheader("Figuras principales")
+        _mostrar_figuras(
+            (
+                ("Ablacion consolidada", "fig_ablacion_rnap.png"),
+                ("Matriz de confusion - UD6", "ud6_confusion_val.png"),
+                ("Curvas de entrenamiento - UD7", "ud7_curvas_h2.png"),
+                ("Resultados de autoencoders - UD8", "ud8_curvas.png"),
+                ("Curvas secuenciales - UD9", "ud9_curvas_h2.png"),
+            )
+        )
+    with tab_anexos:
+        st.subheader("Anexos visuales")
+        _mostrar_figuras(
+            (
+                ("Grad-CAM - UD6", "ud6_gradcam_val.png"),
+                ("Reconstrucciones - UD8", "ud8_reconstrucciones_h2.png"),
+                ("Espacio latente t-SNE - UD8", "ud8_tsne.png"),
+                ("Fallos de validacion - UD8", "ud8_val_fallos.png"),
+                ("Corrupcion de imagenes - UD8", "ud8_hito1_corrupcion.png"),
+            )
+        )
 
 with tab_auditoria:
     st.subheader("Tabla de ablacion")
