@@ -84,6 +84,26 @@ conservarse al agregar las filas de las series climaticas.
 partes de vision, secuencias y tablero. Si una parte agrega otra libreria,
 actualiza ese archivo junto con su codigo.
  
+## Transfer learning y LoRA (Parte 2)
+
+UD7 adapta un ViT-B/16 de `timm` (`vit_base_patch16_224.augreg2_in21k_ft_in1k`) a EuroSAT con
+Full Fine-Tuning y con LoRA. El servicio esta en `backend/services/ud7_transfer_lora.py` y el
+orquestador lo usa a traves de `UD7Adapter` (`backend/adaptadores.py`).
+
+```powershell
+python models\descargar_modelos.py               # baja el checkpoint del Full FT (327 MB) y verifica su SHA-256
+python experiments\ud7_h1_auditoria.py           # verificacion del Hito 1 (capas, parametros, LoRA)
+python experiments\ud7_evaluar_test.py --confirmar   # evaluacion unica en prueba (Hito 3)
+```
+
+El entrenamiento corre en Colab con GPU T4: `experiments/ud7_entrenamiento_h2.ipynb`.
+
+**Checkpoints.** `models/ud7_vit_lora_r8.pt` (adaptadores y cabeza, 2.9 MB) esta en el
+repositorio. `models/ud7_vit_full_ft.pt` (327 MB) no cabe en GitHub: su enlace, tamano y SHA-256
+estan en `models/manifest_models.json`, y `models/descargar_modelos.py` lo descarga y lo verifica.
+El archivo esta en `.gitignore` para que no se suba por error. Sin el Full FT, `UD7Adapter` sigue en
+modo real con LoRA, que es el modelo seleccionado en `models/ud7_seleccion.json`.
+
 ## Series climaticas y riesgo de incendio (Parte 4)
  
 Desde la raiz del repositorio, prepara primero las series diarias y sus filas
