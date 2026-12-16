@@ -1,0 +1,174 @@
+{
+  "split": "test",
+  "muestras": 600,
+  "loss": 0.3767492812871933,
+  "accuracy": 0.8633333333333333,
+  "f1_macro": 0.861462422082192,
+  "f1_por_clase": {
+    "AnnualCrop": 0.878,
+    "Forest": 0.9752,
+    "HerbaceousVegetation": 0.7769,
+    "Highway": 0.8036,
+    "Industrial": 0.958,
+    "Pasture": 0.8271,
+    "PermanentCrop": 0.8197,
+    "Residential": 0.912,
+    "River": 0.6981,
+    "SeaLake": 0.9661
+  },
+  "matriz_confusion": [
+    [
+      54,
+      0,
+      0,
+      1,
+      0,
+      4,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      59,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      47,
+      0,
+      0,
+      1,
+      4,
+      5,
+      0,
+      1
+    ],
+    [
+      4,
+      0,
+      0,
+      45,
+      1,
+      1,
+      4,
+      1,
+      4,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      1,
+      57,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      3,
+      0,
+      0,
+      55,
+      1,
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      0,
+      5,
+      1,
+      0,
+      1,
+      50,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      2,
+      0,
+      1,
+      0,
+      0,
+      57,
+      0,
+      0
+    ],
+    [
+      1,
+      2,
+      3,
+      4,
+      0,
+      10,
+      3,
+      0,
+      37,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      57
+    ]
+  ],
+  "errores": 82,
+  "errores_con_mas_confianza": [
+    {
+      "ruta": "data/vision/images/test/River/River_2181.jpg",
+      "real": "River",
+      "predicha": "Highway",
+      "confianza": 0.9995
+    },
+    {
+      "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_65.jpg",
+      "real": "HerbaceousVegetation",
+      "predicha": "Residential",
+      "confianza": 0.9942
+    },
+    {
+      "ruta": "data/vision/images/test/River/River_2420.jpg",
+      "real": "River",
+      "predicha": "Forest",
+      "confianza": 0.9511
+    },
+    {
+      "ruta": "data/vision/images/test/HerbaceousVegetation/HerbaceousVegetation_212.jpg",
+      "real": "HerbaceousVegetation",
+      "predicha": "Pasture",
+      "confianza": 0.926
+    },
+    {
+      "ruta": "data/vision/images/test/River/River_1145.jpg",
+      "real": "River",
+      "predicha": "HerbaceousVegetation",
+      "confianza": 0.919
+    }
+  ]
+}
