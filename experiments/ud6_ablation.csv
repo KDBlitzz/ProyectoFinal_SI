@@ -1,0 +1,3 @@
+Unidad,Modelo,Params_Entrenables,Pct_Params_Entrenables,Tiempo_Entreno_s,Metrica_Test_Nombre,Metrica_Test_Valor
+UD6,CNN residual desde cero,1228970,100.0,68.7,Accuracy,0.8633
+UD6,CNN residual desde cero,1228970,100.0,68.7,F1_macro,0.8615
