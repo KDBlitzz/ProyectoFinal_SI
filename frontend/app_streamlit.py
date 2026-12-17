@@ -232,6 +232,7 @@ with tab_estadisticas:
             ("Fallos con Grad-CAM (prueba) - UD6", "ud6_gradcam_fallos_test.png"),
             ("Matrices de confusion (prueba) - UD7", "ud7_test_confusion.png"),
             ("Fallos (prueba) - UD7", "ud7_test_fallos.png"),
+            ("Auditoria por region - UD9", "ud9_auditoria.png"),
         )
         listadas = {archivo for _, archivo in principales}
         otras = tuple(
