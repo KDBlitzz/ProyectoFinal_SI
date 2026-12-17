@@ -221,4 +221,4 @@ python auditor.py --hito 3
 
 ## Video de respaldo
 
-PENDIENTE: pegar aqui el enlace (2 a 3 minutos, sin cortes).
+[Ver video de respaldo](2026-12-16%2021-01-47.mp4)
