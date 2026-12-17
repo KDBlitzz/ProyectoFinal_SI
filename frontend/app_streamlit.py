@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
 import pandas as pd
 import streamlit as st
 
-from backend.config import CLASS_NAMES, FIGURES_ROOT
+from backend.config import CLASS_NAMES, EXPERIMENTS_ROOT, FIGURES_ROOT
 from backend.pipeline import (
     PESO_VISUAL,
     UMBRAL_ALERTA,
@@ -48,6 +48,59 @@ def _semaforo_html(color: str, score: float) -> str:
         f"<div style='background:{COLORES[color]};color:white;padding:1.2rem;border-radius:10px;"
         f"text-align:center;font-size:1.6rem;font-weight:700'>{color.upper()} &middot; {score:.2f}</div>"
     )
+
+
+def _mostrar_figuras(figuras: tuple[tuple[str, str], ...]) -> None:
+    disponibles = [(titulo, FIGURES_ROOT / archivo) for titulo, archivo in figuras]
+    disponibles = [(titulo, ruta) for titulo, ruta in disponibles if ruta.is_file()]
+    if not disponibles:
+        st.info("Aun no hay figuras disponibles.")
+        return
+    for inicio in range(0, len(disponibles), 2):
+        columnas = st.columns(2)
+        for columna, (titulo, ruta) in zip(columnas, disponibles[inicio : inicio + 2]):
+            columna.image(str(ruta), caption=titulo, use_container_width=True)
+
+
+def _tablas_por_unidad(filas: list[dict]) -> None:
+    unidades = ("UD6", "UD7", "UD8", "UD9")
+    for pestana, unidad in zip(st.tabs(list(unidades)), unidades):
+        with pestana:
+            propias = [f for f in filas if f["Unidad"] == unidad]
+            if propias:
+                st.caption("Filas de ablation_summary.csv (el sufijo _val indica validacion).")
+                st.dataframe(pd.DataFrame(propias), use_container_width=True, hide_index=True)
+            else:
+                st.info(f"Sin filas de {unidad} en ablation_summary.csv.")
+            prefijo = unidad.lower()
+            archivos = sorted(EXPERIMENTS_ROOT.glob(f"{prefijo}_*.csv"))
+            if unidad == "UD9":
+                archivos += sorted((EXPERIMENTS_ROOT / "sequences").glob("*.csv"))
+            for archivo in archivos:
+                with st.expander(archivo.name):
+                    st.dataframe(pd.read_csv(archivo), use_container_width=True, hide_index=True)
+
+
+def _conteo_fusion() -> None:
+    st.subheader("Fusion en escenarios emparejados (prueba)")
+    if estado["stubs"]:
+        st.info("El conteo se habilita cuando los cuatro servicios usan modelo real.")
+        return
+    st.caption(
+        f"Pesos y umbrales fijos: visual {PESO_VISUAL}, alerta {UMBRAL_ALERTA}, amarillo {UMBRAL_AMARILLO}. "
+        "No dependen de los controles de la pestana de riesgo."
+    )
+    if st.button("Calcular conteo en prueba"):
+        with st.spinner("Clasificando las imagenes de prueba..."):
+            st.session_state["conteo_prueba"] = servicio.escenarios_emparejados("test")
+    escenarios = st.session_state.get("conteo_prueba")
+    if escenarios:
+        for columna, color in zip(st.columns(3), COLORES):
+            columna.metric(color.capitalize(), escenarios["semaforo"][color])
+        st.caption(
+            f"{escenarios['n_pares']} pares, semilla {escenarios['seed']}, "
+            f"tasa de alerta {escenarios['tasa_alerta']:.1%}."
+        )
 
 
 servicio = obtener_servicio()
@@ -87,8 +140,8 @@ else:
     imagen = servicio.cargar_imagen(elegida["ruta"])
     etiqueta_real = elegida["clase"]
 
-tab_visor, tab_reconstruccion, tab_riesgo, tab_auditoria = st.tabs(
-    ["Visor satelital", "Reconstruccion DAE/VAE", "Pronostico de riesgo", "Auditoria"]
+tab_visor, tab_reconstruccion, tab_riesgo, tab_estadisticas, tab_auditoria = st.tabs(
+    ["Visor satelital", "Reconstruccion DAE/VAE", "Pronostico de riesgo", "Estadisticas", "Auditoria"]
 )
 
 with tab_visor:
@@ -158,6 +211,60 @@ with tab_riesgo:
         c4.metric("Score medio", f"{escenarios['score_medio']:.2f}")
         st.dataframe(pd.DataFrame(escenarios["pares"]).drop(columns=["ruta"]))
         st.caption(f"Particion {escenarios['split']}, semilla {escenarios['seed']}: {escenarios['regla']}.")
+
+with tab_estadisticas:
+    tab_resultados, tab_anexos = st.tabs(["Imagenes / resultados", "Anexos"])
+    with tab_resultados:
+        st.subheader("Tabla consolidada")
+        ablacion = servicio.tabla_ablacion()
+        if ablacion:
+            st.dataframe(pd.DataFrame(ablacion), use_container_width=True)
+        else:
+            st.info("Aun no hay resultados en experiments/ablation_summary.csv.")
+        st.subheader("Tablas por unidad")
+        _tablas_por_unidad(ablacion)
+        _conteo_fusion()
+        st.subheader("Figuras de prueba")
+        principales = (
+            ("Ablacion consolidada", "fig_ablacion_rnap.png"),
+            ("Matriz de confusion (prueba) - UD6", "ud6_confusion_test.png"),
+            ("Grad-CAM (prueba) - UD6", "ud6_gradcam_test.png"),
+            ("Fallos con Grad-CAM (prueba) - UD6", "ud6_gradcam_fallos_test.png"),
+            ("Matrices de confusion (prueba) - UD7", "ud7_test_confusion.png"),
+            ("Fallos (prueba) - UD7", "ud7_test_fallos.png"),
+            ("Auditoria por region - UD9", "ud9_auditoria.png"),
+        )
+        listadas = {archivo for _, archivo in principales}
+        otras = tuple(
+            (ruta.stem.replace("_", " "), ruta.name)
+            for ruta in sorted(FIGURES_ROOT.glob("*test*.png"))
+            if ruta.name not in listadas
+        )
+        _mostrar_figuras(principales + otras)
+        faltan = [archivo for _, archivo in principales if not (FIGURES_ROOT / archivo).is_file()]
+        if faltan:
+            st.warning("Figuras que faltan: " + ", ".join(faltan))
+        st.subheader("Curvas de entrenamiento y validacion")
+        _mostrar_figuras(
+            (
+                ("Curvas de entrenamiento - UD6", "ud6_curvas_h2.png"),
+                ("Curvas de entrenamiento - UD7", "ud7_curvas_h2.png"),
+                ("Resultados de autoencoders - UD8", "ud8_curvas.png"),
+                ("Curvas secuenciales - UD9", "ud9_curvas_h2.png"),
+            )
+        )
+    with tab_anexos:
+        st.subheader("Anexos visuales")
+        _mostrar_figuras(
+            (
+                ("Matriz de confusion (validacion) - UD6", "ud6_confusion_val.png"),
+                ("Grad-CAM (validacion) - UD6", "ud6_gradcam_val.png"),
+                ("Reconstrucciones - UD8", "ud8_reconstrucciones_h2.png"),
+                ("Espacio latente t-SNE - UD8", "ud8_tsne.png"),
+                ("Fallos de validacion - UD8", "ud8_val_fallos.png"),
+                ("Corrupcion de imagenes - UD8", "ud8_hito1_corrupcion.png"),
+            )
+        )
 
 with tab_auditoria:
     st.subheader("Tabla de ablacion")
