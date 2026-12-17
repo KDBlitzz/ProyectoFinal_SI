@@ -146,7 +146,21 @@ python -m backend.services.secuencias
  
 Las tres arquitecturas se comparan con metricas de validacion; el umbral y la
 arquitectura ganadora se seleccionan sin consultar prueba. La particion de
-prueba se evalua para el modelo seleccionado. La auditoria regional es un
+prueba se evalua para el modelo seleccionado.
+
+En el Hito 3 se miden tambien RNN y Bi-LSTM en prueba, sin volver a elegir
+umbrales ni modelo:
+
+```bash
+python experiments/ud9_evaluar_test.py --confirmar
+```
+
+El script reconstruye los tres modelos con la semilla 42 y solo evalua si el
+historial de las 60 epocas, los umbrales de validacion y los pesos de la GRU
+coinciden con los guardados (`experiments/sequences/ud9_reproduccion.json`).
+Deja `secuencial_{rnn,bilstm}_test.json`, completa las columnas de prueba de
+`tabla_ablacion_secuencial.csv` y genera `ud9_test_confusion.png`,
+`ud9_test_fallos.png` y `ud9_auditoria.png` en `experiments/figures/`. La auditoria regional es un
 analisis separado y reporta explicitamente cada escenario de transferencia.
 
 Los pesos y metadatos quedan en `models/`; historiales, metricas, auditoria,
