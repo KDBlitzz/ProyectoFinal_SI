@@ -1,4 +1,4 @@
-# Hito 2 · UD8 — Entrenamiento y reconstrucción
+# UD8. Entrenamiento y evaluación de reconstrucción
 
 Carlos Flores · Parte 3
 
@@ -36,7 +36,23 @@ Para el Hito 3, una vez cerrados los modelos, `python -m experiments.ud8_train -
 
 Los dos modelos mejoraron el promedio de validación y el DAE obtuvo el menor error. `Industrial` tuvo el MSE medio más alto en ambos modelos. En el parche de mayor error, los dos suavizaron los bordes de los techos y elevaron el MSE respecto al parche corrompido. El caso se puede inspeccionar en la [figura de fallos](../experiments/figures/ud8_val_fallos.png).
 
-En la [proyección t-SNE](../experiments/figures/ud8_tsne.png) se observa solapamiento entre varias clases. `Forest` y `SeaLake` tienden a concentrarse en una región compartida en ambas proyecciones. El t-SNE es exploratorio y el objetivo de entrenamiento fue reconstrucción.
+## Interpretación del espacio latente
+
+La [proyección t-SNE](../experiments/figures/ud8_tsne.png) representa en dos dimensiones los códigos de 64 componentes de los 600 parches degradados de validación. En ambos modelos, muchos parches de `Forest` y `SeaLake` ocupan una región común. Las muestras de `Residential`, `Highway` y `Industrial` se mezclan con varias otras clases. Este patrón sugiere que los códigos conservan rasgos visuales útiles para reconstruir, como el color y la textura, que pueden coincidir en terrenos de distintas clases. Los modelos se entrenaron para reconstruir cada recorte. El gráfico describe vecindades locales y la separación que se observa es cualitativa.
+
+## Resultados en prueba del Hito 3
+
+Se realizó una sola pasada de evaluación de los dos checkpoints seleccionados en validación. Se usaron los 600 parches de prueba de EuroSAT, en lotes de 32 y con la misma corrupción para ambos modelos. Esa corrupción combinó ruido gaussiano de desviación estándar 0.10 y nivel de nubes 0.30, con semilla base de prueba 3000042.
+
+| Reconstrucción | MSE medio | PSNR medio (dB) |
+| --- | ---: | ---: |
+| Parche corrompido | 0.01208 | 19.21 |
+| DAE | 0.00583 | 24.64 |
+| VAE | 0.00704 | 23.70 |
+
+El DAE obtuvo el menor MSE y el mayor PSNR medio en prueba. Ganó 5.43 dB sobre la entrada corrompida y el VAE ganó 4.49 dB. Ambos tuvieron su mayor MSE medio por clase en `Industrial` (0.01940 para DAE y 0.02251 para VAE). En los dos casos de mayor error, las reconstrucciones suavizan los bordes de los techos y llegan a un MSE mayor que el de sus respectivas entradas corrompidas.
+
+Los resultados están en [la tabla para consolidación](../experiments/ud8_ablation.csv), el [detalle por clase](../experiments/ud8_test.json) y la [figura de fallos de prueba](../experiments/figures/ud8_test_fallos.png).
 
 ## Integración con el orquestador
 
