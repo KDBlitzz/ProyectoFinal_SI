@@ -1,0 +1,102 @@
+{
+  "fecha": "2026-12-16T19:26:37",
+  "descripcion": "Reconstrucción de los modelos del Hito 2 antes de evaluar RNN y Bi-LSTM en prueba.",
+  "tolerancia": 1e-06,
+  "comprobaciones": [
+    {
+      "comprobacion": "escalado mean",
+      "ok": true,
+      "detalle": "diferencia máxima 0.00e+00"
+    },
+    {
+      "comprobacion": "escalado std",
+      "ok": true,
+      "detalle": "diferencia máxima 0.00e+00"
+    },
+    {
+      "comprobacion": "RNN: historial de 60 épocas",
+      "ok": true,
+      "detalle": "diferencia máxima 0.00e+00"
+    },
+    {
+      "comprobacion": "RNN: mejor_epoca",
+      "ok": true,
+      "detalle": "reconstruido 6, guardado 6"
+    },
+    {
+      "comprobacion": "RNN: umbral_optimo_val",
+      "ok": true,
+      "detalle": "reconstruido 0.48, guardado 0.48"
+    },
+    {
+      "comprobacion": "RNN: f1_val_optimo",
+      "ok": true,
+      "detalle": "reconstruido 0.75, guardado 0.75"
+    },
+    {
+      "comprobacion": "RNN: auc_val",
+      "ok": true,
+      "detalle": "reconstruido 0.7968253968253968, guardado 0.7968253968253968"
+    },
+    {
+      "comprobacion": "Bi-LSTM: historial de 60 épocas",
+      "ok": true,
+      "detalle": "diferencia máxima 0.00e+00"
+    },
+    {
+      "comprobacion": "Bi-LSTM: mejor_epoca",
+      "ok": true,
+      "detalle": "reconstruido 6, guardado 6"
+    },
+    {
+      "comprobacion": "Bi-LSTM: umbral_optimo_val",
+      "ok": true,
+      "detalle": "reconstruido 0.5, guardado 0.5"
+    },
+    {
+      "comprobacion": "Bi-LSTM: f1_val_optimo",
+      "ok": true,
+      "detalle": "reconstruido 0.717948717948718, guardado 0.717948717948718"
+    },
+    {
+      "comprobacion": "Bi-LSTM: auc_val",
+      "ok": true,
+      "detalle": "reconstruido 0.765079365079365, guardado 0.765079365079365"
+    },
+    {
+      "comprobacion": "GRU: historial de 60 épocas",
+      "ok": true,
+      "detalle": "diferencia máxima 0.00e+00"
+    },
+    {
+      "comprobacion": "GRU: mejor_epoca",
+      "ok": true,
+      "detalle": "reconstruido 7, guardado 7"
+    },
+    {
+      "comprobacion": "GRU: umbral_optimo_val",
+      "ok": true,
+      "detalle": "reconstruido 0.48, guardado 0.48"
+    },
+    {
+      "comprobacion": "GRU: f1_val_optimo",
+      "ok": true,
+      "detalle": "reconstruido 0.7567567567567568, guardado 0.7567567567567568"
+    },
+    {
+      "comprobacion": "GRU: auc_val",
+      "ok": true,
+      "detalle": "reconstruido 0.7873015873015873, guardado 0.7873015873015873"
+    },
+    {
+      "comprobacion": "GRU: pesos iguales a models/mejor_secuencial.pt",
+      "ok": true,
+      "detalle": "diferencia máxima 0.00e+00"
+    },
+    {
+      "comprobacion": "GRU: métricas de prueba iguales a las del Hito 2",
+      "ok": true,
+      "detalle": "diferencia máxima 0.00e+00"
+    }
+  ]
+}
